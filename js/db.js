@@ -96,4 +96,14 @@ export async function leeren(fortschritt) {
     t.objectStore('werte').delete('eigene'); t.objectStore('werte').delete('letzteSicherung');
   });
   await fotosLoeschen(await alleIds('fotos'), fortschritt);
+  // Ein geleerter Speicher behält auf dem Gerät oft seine Größe. Erst das Entfernen der ganzen Testdatenbank gibt den Platz frei.
+  const schluessel = await wert('schluessel');
+  (await oeffnen()).close(); verbindung = null;
+  await new Promise((ok, nein) => {
+    const uhr = setTimeout(() => nein(new Error('Die Fotos sind gelöscht, der Platz ist noch belegt. Wisch die App weg und tipp noch einmal auf Löschen')), 30000);
+    const r = indexedDB.deleteDatabase(NAME);
+    r.onsuccess = () => { clearTimeout(uhr); ok(); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  await setzeWert('schluessel', schluessel);
 }
