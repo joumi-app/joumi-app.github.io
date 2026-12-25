@@ -1,0 +1,158 @@
+// Sicherung, Schlüssel, Code, Erinnerung, Farben und Testbereich.
+import { h, ic, blatt, meldung } from '../dom.js';
+import { melde, gehe, ort } from '../weg.js';
+import { wolke } from '../bilder.js';
+import { erstellen, laden, kopfLesen } from '../sicherung.js';
+import { neuerSchluessel } from '../krypto.js';
+import { FARBEN, farbe, farbeWaehlen } from '../farben.js';
+import { heute, versetzt, leer, fertigGeschrieben } from '../tage.js';
+import { VERSION } from '../version.js';
+import * as db from '../db.js';
+const TAG = 86400000;
+
+export async function sicherungsstand() {
+  const [letzte, tage] = await Promise.all([db.wert('letzteSicherung'), db.alleIds('tage')]);
+  const alter = letzte ? Math.floor((Date.now() - letzte) / TAG) : null;
+  ort.sicherungFaellig = tage.length > 0 && (alter == null || alter >= 7);
+  return { letzte, alter, tage: tage.length };
+}
+const vorTagen = n => n <= 0 ? 'von heute' : n === 1 ? 'von gestern' : `${n} Tage alt`;
+export const schluesselKarte = text => h('div.schluesselkarte', null, ...text.split('-').map(x => h('span', null, x)));
+const balken = () => { const b = h('progress', { max: 1, wert: 0 }), t = h('p.klein', { role: 'status' }, 'Geht los …'); return { el: [b, t], setze: a => { b.value = a; t.textContent = `${Math.round(a * 100)} Prozent`; } }; };
+const groesse = b => b > 1e6 ? `${(b / 1e6).toFixed(b > 1e7 ? 0 : 1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1000))} KB`;
+
+// ---------- Sichern ----------
+// Zwei Schritte, weil das Teilen-Menü auf dem iPhone nur direkt nach einem Fingertipp aufgehen darf.
+export function sichernDialog() {
+  blatt('Sicherung', zu => {
+    const box = h('div.stapel'), b = balken();
+    box.append(h('p', null, 'Alle Einträge und Fotos kommen verschlüsselt in eine Datei.'), ...b.el);
+    fertigGeschrieben().then(() => erstellen(b.setze)).then(({ datei, tage, fotos, fehlend }) => {
+      const erledigt = async () => { await db.setzeWert('letzteSicherung', Date.now()); zu(); await sicherungsstand(); if (ort.name === 'meins') gehe('meins'); meldung('Gesichert. Schau kurz nach, ob die Datei da ist.', 5000); };
+      const teilbar = navigator.canShare?.({ files: [datei] }) && matchMedia('(pointer: coarse)').matches;
+      const speichern = async () => {
+        if (teilbar) {
+          try { await navigator.share({ files: [datei] }); erledigt(); return; }
+          catch (f) { if (f.name === 'AbortError') return; console.warn(f); }
+        }
+        const url = URL.createObjectURL(datei), a = h('a', { href: url, download: datei.name });
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+        knopf.replaceWith(h('button.haupt', { onclick: erledigt }, 'Ja, die Datei ist gespeichert'));
+      };
+      const knopf = h('button.haupt', { onclick: speichern }, 'Datei speichern');
+      box.replaceChildren(h('p', null, h('b', null, `${tage} ${tage === 1 ? 'Tag' : 'Tage'}, ${fotos} ${fotos === 1 ? 'Foto' : 'Fotos'}, ${groesse(datei.size)}. `), 'Speicher sie in „Dateien“, am besten in iCloud Drive. Nur auf dem Handy hilft sie nicht, wenn das Handy weg ist.'),
+        ...(fehlend ? [h('p.fehler', null, `Achtung: ${fehlend} ${fehlend === 1 ? 'Foto fehlt' : 'Fotos fehlen'} im Speicher und ${fehlend === 1 ? 'ist' : 'sind'} nicht dabei.`)] : []), knopf);
+    }).catch(f => { console.error(f); box.replaceChildren(h('p.fehler', null, `Die Sicherung hat nicht geklappt: ${f.message}`), h('button.neben.breit', { onclick: zu }, 'Schließen')); });
+    return box;
+  }, { fest: false });
+}
+
+// ---------- Laden ----------
+export function dateiWaehlen(dann) {
+  const i = h('input', { type: 'file', hidden: true, onchange: () => { if (i.files[0]) dann(i.files[0]); i.remove(); }, oncancel: () => i.remove() });
+  document.body.append(i); i.click(); // ohne "accept", weil das iPhone die eigene Endung sonst ausgraut
+}
+export async function ladenDialog(datei, dann) {
+  let kopf; try { ({ kopf } = await kopfLesen(datei)); } catch (f) { return meldung(f.message, 6000); }
+  const vorhanden = (await db.alleIds('tage')).length, vom = new Date(kopf.erstellt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  blatt('Sicherung laden', zu => {
+    const feld = h('input.feld', { autocapitalize: 'characters', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: 'XXXX-XXXX-XXXX-XXXX', 'aria-label': 'Wiederherstellungsschlüssel' }), fehler = h('p.fehler', { role: 'status' }), box = h('form.stapel');
+    const knopf = h('button.haupt', { type: 'submit' }, vorhanden ? 'Ersetzen und laden' : 'Laden');
+    box.append(h('p', null, `Vom ${vom}. Gib den Wiederherstellungsschlüssel ein, der zu dieser Datei gehört.`),
+      vorhanden ? h('p.warnung', null, `Deine ${vorhanden} ${vorhanden === 1 ? 'Tag' : 'Tage'} auf diesem Gerät werden durch den Inhalt der Datei ersetzt.`) : '', feld, fehler, knopf);
+    box.addEventListener('submit', async e => {
+      e.preventDefault(); feld.blur(); knopf.disabled = true; fehler.textContent = '';
+      const b = balken(); knopf.before(...b.el);
+      try {
+        const n = await laden(datei, feld.value, b.setze);
+        zu(); await sicherungsstand(); await dann(n);
+      } catch (f) { if (!f.art) console.error(f); b.el.forEach(x => x.remove()); knopf.disabled = false; fehler.textContent = f.name === 'QuotaExceededError' ? 'Auf dem Gerät ist zu wenig Platz. Es wurde nichts ersetzt.' : `${f.message}. Es wurde nichts ersetzt.`; }
+    });
+    return box;
+  });
+}
+
+// ---------- Erinnerung, Farben, Schlüssel ----------
+const erinnern = () => blatt('Abends erinnern', () => {
+  const wahl = h('select.feld', { 'aria-label': 'Uhrzeit' }, ...Array.from({ length: 12 }, (_, i) => { const std = 17 + (i >> 1), min = i % 2 ? '30' : '00'; return h('option', { value: `${std}${min}`, selected: std === 20 && min === '00' }, `${std}:${min} Uhr`); }));
+  const link = h('a.haupt', { href: 'erinnerung/2000.ics' }, 'In den Kalender');
+  wahl.onchange = () => { link.href = `erinnerung/${wahl.value}.ics`; };
+  return [h('p', null, 'Eine Web-App darf sich nicht selbst melden. Deshalb legt Joumi einen täglichen Termin in deinen Kalender. Darin steht nur „Joumi“.'), wahl, link,
+    h('p.klein', null, 'Passiert nichts? Dann leg in der App Kalender selbst einen Termin an, der sich täglich wiederholt.')];
+});
+const farbenDialog = () => blatt('Farben', () => {
+  const liste = h('div.liste');
+  const malen = () => liste.replaceChildren(...FARBEN.map(f => h('button.eintrag', { 'aria-pressed': f === farbe(), onclick: async () => { await farbeWaehlen(f.id); malen(); } },
+    h('span.proben', null, ...f.proben.map(p => h('i', { stil: { background: p } }))), h('span', null, f.name), f === farbe() && ic('haken'))));
+  malen();
+  return [liste, FARBEN.length === 1 && h('p.klein', null, 'Weitere Farben kommen später dazu.')];
+});
+const schluesselZeigen = async () => {
+  const s = await db.wert('schluessel');
+  blatt('Wiederherstellungsschlüssel', () => [h('p', null, 'Er öffnet die App, wenn du den Code vergisst, und jede Sicherung. Schreib ihn auf Papier.'), schluesselKarte(s.text),
+    h('button.neben.breit', { onclick: async e => { try { await navigator.clipboard.writeText(s.text); e.target.textContent = 'Kopiert'; } catch { meldung('Kopieren geht hier nicht. Schreib ihn bitte ab.'); } } }, 'Kopieren, etwa in einen Passwort-Manager')]);
+};
+
+melde('meins', async () => {
+  if (db.TEST) return testbereich();
+  const { alter, tage } = await sicherungsstand(), faellig = ort.sicherungFaellig;
+  const zeile = (t, s, symbol, tun) => h('button', { onclick: tun }, h('i', null, ic(symbol)), h('span', null, t, h('small', null, s)), ic('rechts', 20));
+  return h('main.schirm.meins', null, wolke('76%', '6%', 100, .8),
+    h('header.kopf', null, h('h1', null, 'Bleibt auf', h('br'), 'deinem Handy'), h('p', null, 'Kein Konto, kein Server. Geht das Handy verloren, hilft nur eine Sicherung.')),
+    h(`section.karte.sicherung${faellig ? '.faellig' : ''}`, null, h('h2', null, faellig ? 'Zeit für deine Sicherung' : tage ? 'Deine Sicherung ist frisch' : 'Noch nichts zu sichern'),
+      h('p', null, !tage ? 'Nach dem ersten Eintrag kannst du hier sichern.' : alter == null ? 'Es gibt noch keine. In der Datei stecken auch alle Fotos, sie ist verschlüsselt.' : `Die letzte ist ${vorTagen(alter)}. In der Datei stecken auch alle Fotos, sie ist verschlüsselt.`),
+      h('button.dunkel', { disabled: !tage, onclick: sichernDialog }, 'Jetzt sichern')),
+    h('section.karte.zeilen', null,
+      zeile('Wiederherstellungsschlüssel', 'Falls du den Code vergisst', 'schluessel', schluesselZeigen),
+      zeile('Code ändern', 'Wird bei jedem Öffnen gefragt', 'schloss', async () => { const { codeAendern } = await import('./sperre.js'); if (await codeAendern()) meldung('Der neue Code gilt ab jetzt.'); }),
+      zeile('Sicherung laden', 'Etwa auf einem neuen Handy', 'laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('monat'); meldung(`Geladen: ${n.tage} Tage, ${n.fotos} Fotos.`, 5000); }))),
+      zeile('Abends erinnern', 'Als Termin in deinem Kalender', 'kalender', erinnern),
+      zeile('Farben', farbe().name, 'farben', farbenDialog)),
+    h('button.version', { onclick: versionDialog }, `Testversion ${VERSION}`));
+}, 'meins');
+
+const versionDialog = async () => {
+  const [fest, platz] = await Promise.all([navigator.storage?.persisted?.() ?? false, navigator.storage?.estimate?.() ?? {}]);
+  blatt(`Testversion ${VERSION}`, () => [
+    h('p', null, `Belegt: ${groesse(platz.usage ?? 0)}. `, fest ? 'Das iPhone hat zugesagt, die Daten nicht von selbst zu löschen.' : 'Der Browser hat keinen dauerhaften Speicher zugesagt.'),
+    h('p', null, 'Im Testbereich lässt sich ein ganzes Jahr mit 1.095 Testfotos anlegen und sichern. Er ist von deinen Einträgen getrennt.'),
+    h('button.neben.breit', { onclick: () => location.assign('./?test') }, 'Testbereich öffnen')]);
+};
+
+// ---------- Testbereich: eigene Datenbank, echte Einträge bleiben unberührt ----------
+async function testbereich() {
+  const [tage, fotos, platz] = [(await db.alleIds('tage')).length, (await db.alleIds('fotos')).length, await navigator.storage?.estimate?.() ?? {}];
+  const stand = h('p', { role: 'status' }, `Hier liegen ${tage} Testtage mit ${fotos.toLocaleString('de-DE')} Testfotos. Joumi belegt insgesamt ${groesse(platz.usage ?? 0)}.`);
+  const knopf = (t, tun, art = 'neben.breit') => h(`button.${art}`, { onclick: tun }, t);
+  return h('main.schirm.test', null, h('header.kopf', null, h('h1', null, 'Testbereich'), h('p', null, 'Getrennt von deinen echten Einträgen.')),
+    h('section.karte.stapel', null, stand, knopf('1. Testjahr mit 1.095 Fotos anlegen', async e => { e.target.disabled = true; try { await testjahr(t => { stand.textContent = t; }); gehe('meins'); } catch (f) { stand.textContent = `Abgebrochen: ${f.name}, ${f.message}`; } }),
+      knopf('2. Sicherung erstellen', sichernDialog), knopf('3. Testdaten löschen', async () => { const s = await db.wert('schluessel'); await db.leeren(); await db.setzeWert('schluessel', s); gehe('meins'); }),
+      knopf('4. Sicherung wieder laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('meins'); meldung(`Geladen: ${n.tage} Tage, ${n.fotos} Fotos.`, 6000); }))),
+      h('p.klein', null, 'Schlüssel für diesen Testbereich:'), schluesselKarte((await db.wert('schluessel')).text)),
+    knopf('Testbereich verlassen', () => location.assign('./'), 'haupt'), h('p.klein.mitte', null, `Testversion ${VERSION}`));
+}
+async function testjahr(sagen) {
+  // Zwölf Rauschbilder in echter Fotogröße (etwa 300 KB), damit die Datenmenge der eines echten Jahres entspricht.
+  const vorrat = [];
+  for (let i = 0; i < 12; i++) {
+    const c = h('canvas', { width: 1600, height: 1200 }), x = c.getContext('2d');
+    x.fillStyle = `hsl(${i * 30} 60% 75%)`; x.fillRect(0, 0, 1600, 1200);
+    const r = 1.6 + (i % 3) * .1;
+    for (let k = 0; k < 26000; k++) { x.fillStyle = `hsl(${(i * 30 + Math.random() * 60) | 0} 60% ${(40 + Math.random() * 50) | 0}%)`; x.fillRect(Math.random() * 1600, Math.random() * 1200, r * 6, r * 6); }
+    x.fillStyle = '#fff'; x.font = '300px sans-serif'; x.fillText(String(i + 1), 600, 700);
+    const m = h('canvas', { width: 240, height: 240 }); m.getContext('2d').drawImage(c, 200, 0, 1200, 1200, 0, 0, 240, 240);
+    const roh = async (l, q) => (await new Promise(ok => l.toBlob(ok, 'image/jpeg', q))).arrayBuffer();
+    let gross; for (const q of [.8, .65, .5, .35, .2]) { gross = await roh(c, q); if (gross.byteLength < 330000) break; }
+    vorrat.push([gross, await roh(m, .75)]);
+  }
+  for (let t = 0; t < 365; t++) {
+    const tag = { ...leer(versetzt(heute(), -t)), stimmung: t % 5, sport: t % 6, lesen: (t + 2) % 6, lernen: (t + 4) % 6, text: `Testeintrag ${t + 1}` };
+    for (let f = 0; f < 3; f++) {
+      const id = `test-${t}-${f}`, [g, m] = vorrat[(t * 3 + f) % 12];
+      tag.fotos.push(id); tag.kreis = tag.fotos[t % 3] ?? id;
+      await db.legeFoto({ id, typ: 'image/jpeg', daten: g }, { id, daten: m }, tag);
+    }
+    if (t % 5 === 0) sagen(`${t * 3} von 1.095 Testfotos gespeichert …`);
+  }
+}
+export const testSchluessel = async () => { if (!await db.wert('schluessel')) await db.setzeWert('schluessel', await neuerSchluessel()); };
