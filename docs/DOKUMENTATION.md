@@ -1,0 +1,166 @@
+# Joumi: Dokumentation
+
+Beschriebene Version: **0.4** · Zuletzt geändert: 25.12.2026
+
+Joumi ist ein Tagebuch als Web-App für den iPhone-Home-Bildschirm. Alle Einträge bleiben auf dem Gerät. Was noch kommt, steht in den [Meilensteinen](MEILENSTEINE.md).
+
+## 1. Grundsätze
+
+- **Nur lokal:** kein Konto, kein Server, keine Auswertung, keine fremden Adressen im Code.
+- **Kurz am Abend:** Ein Eintrag soll in fünf bis zehn Minuten fertig sein.
+- **Kleines Display zuerst:** Zielgröße ist das iPhone 13 mini (375 × 812 Punkte).
+- **Sanfte Pastelltöne**, kein Lila.
+- **Ohne Bibliotheken:** reines HTML, CSS und JavaScript, kein Bauschritt.
+
+## 2. Funktionen
+
+### Heute
+
+Der Eintrag besteht aus drei Schritten. Jede Eingabe wird sofort gespeichert.
+
+1. **Stimmung:** fünf Stufen, je besser der Tag, desto höher steht die Sonne. Darunter lässt sich antippen, was dabei war: Freunde, Sport, Familie, Schule, Musik oder ein eigenes Stichwort (bis 18 Zeichen, die letzten 12 bleiben als Auswahl). Bei „sehr schlecht“ erscheint die Nummer gegen Kummer, 116 111.
+2. **Tracker:** Sport, Lesen und Lernen in je sechs Stufen. Eine Stufe über „nicht“ beim Sport setzt das Stichwort „Sport“ von selbst.
+3. **Tagebuch:** bis zu drei Fotos und ein Text mit höchstens 2.000 Zeichen.
+
+| Thema | Stufen | Bild |
+|---|---|---|
+| Stimmung | sehr gut, gut, ok, schlecht, sehr schlecht | Sonne über den Hügeln |
+| Sport | nicht, 1–15, 16–30, 31–45, 46–60, über 60 Minuten | Laufweg mit sechs Marken |
+| Lernen | nicht, 1–15, 16–30, 31–45, 46–60, über 60 Minuten | Blatt, das sich mit Schrift füllt |
+| Lesen | nicht, 1–20, 21–40, 41–60, 61–100, über 100 Seiten | Buch, das dicker wird |
+
+**Tageswechsel:** Ein neuer Tag beginnt um 4 Uhr. Wer um 0:30 Uhr einträgt, schreibt also noch in den Abend davor. Das gilt auch für den Glückskeks.
+
+**Nachtragen und Ändern:** „Nachtragen“ bietet die letzten sieben Tage an, ältere Tage erreicht man über das Monatsblatt. Einträge lassen sich ohne Frist ändern.
+
+### Rückblick
+
+- **Monat:** ein Kreis pro Tag mit einem zufällig gewählten Foto dieses Tages. Die Auswahl ändert sich erst, wenn Fotos hinzukommen oder das gezeigte Foto entfernt wird. Tage ohne Foto zeigen die Farbe der Stimmung.
+- **Tag:** Fotos, Text, Stichwörter und alle vier Themen. „Ändern“ öffnet den Eintrag.
+- **Jahr:** je ein Punkteraster für Stimmung, Sport, Lesen und Lernen. Jede Stufe hat eine eigene Farbe.
+
+### Keks
+
+Jeden Tag lässt sich ein Glückskeks aufknacken, auch ohne Eintrag. Die App enthält 60 Sprüche. Keiner kommt zweimal, bevor alle einmal dran waren. Mit „Spruch behalten“ landet er in der Liste „Deine Sprüche“.
+
+### Meins
+
+- **Sicherung** erstellen und laden (Abschnitt 3)
+- **Wiederherstellungsschlüssel** ansehen und kopieren
+- **Code ändern**
+- **Abends erinnern:** übergibt dem iPhone-Kalender einen täglichen Termin zwischen 17:00 und 22:30 Uhr. Darin steht nur „Joumi“. Selbst melden kann sich die App ohne Server nicht.
+- **Farben:** bisher ein Schema, „Rosa und Mint“
+- **Version:** belegter Speicherplatz und Zugang zum Testbereich
+
+## 3. Sicherheit und Sicherung
+
+### Code-Sperre
+
+Ein sechsstelliger Code sperrt die App bei jedem Öffnen und nach mehr als einer Minute im Hintergrund. Während der Fotoauswahl sind es zehn Minuten. Nach jeweils fünf falschen Eingaben folgt eine Pause von 30 Sekunden.
+
+**Grenze:** Der Code schützt vor neugierigen Blicken. Die Daten auf dem Gerät verschlüsselt er nicht.
+
+### Wiederherstellungsschlüssel
+
+Er hat 16 Zeichen, entsteht bei der Einrichtung und gehört auf Papier. Er öffnet die App bei vergessenem Code und jede Sicherung.
+
+**Sind Code und Schlüssel verloren, gibt es keinen Weg zurück.** Der Zettel sollte getrennt vom Handy liegen.
+
+### Sicherungsdatei
+
+- Die Datei heißt `joumi-JJJJ-MM-TT.joumi` und enthält Einträge, Fotos, Kekse und eigene Stichwörter. Nicht enthalten sind der Code und das gewählte Farbschema.
+- Sie ist mit AES-256-GCM verschlüsselt. Fehlende, vertauschte oder beschädigte Teile erkennt die App beim Laden.
+- Laden **ersetzt** alle Einträge auf dem Gerät. Die alten bleiben unberührt, bis die ganze Datei geprüft ist.
+- Ist die letzte Sicherung sieben Tage alt oder fehlt sie, zeigt „Meins“ einen Punkt und eine gelbe Karte. Ein Hinweis, der sich von selbst öffnet, fehlt noch (siehe Meilenstein 1).
+- Speichern muss man die Datei selbst, am besten in iCloud Drive. Bei drei Fotos am Tag wächst sie auf etwa 350 MB im Jahr.
+
+### Datenschutz
+
+- Die Inhaltsrichtlinie in `index.html` erlaubt nur die eigene Adresse. Ein Test prüft das.
+- Fotos werden auf höchstens 1.600 Punkte verkleinert. Der Aufnahmeort geht dabei verloren.
+- GitHub sieht als Anbieter der Seite wie jeder Webserver die IP-Adresse beim Abruf.
+- Unter dieser Adresse darf keine zweite Web-App liegen. Sie würde sich den Speicher mit dem Tagebuch teilen.
+
+## 4. Installieren und Aktualisieren
+
+1. https://joumi-app.github.io in Safari öffnen.
+2. „Teilen“, dann „Zum Home-Bildschirm“.
+3. Joumi nur von dort öffnen. Safari und Home-Bildschirm haben getrennte Speicher, deshalb zeigt Safari nur die Anleitung.
+
+**Neue Version:** App öffnen, wegwischen und noch einmal öffnen. Der erste Start holt sie, der zweite zeigt sie. Die Einträge bleiben erhalten.
+
+**Joumi nie vom Home-Bildschirm löschen, ohne vorher zu sichern.** Mit der App verschwinden alle Einträge.
+
+## 5. Technik
+
+### Dateien
+
+| Datei | Aufgabe |
+|---|---|
+| `index.html`, `manifest.webmanifest` | Startseite, Inhaltsrichtlinie, Angaben für den Home-Bildschirm |
+| `sw.js` | Offline-Betrieb, Liste aller Dateien, Cache-Nummer |
+| `css/stil.css`, `css/farben.css` | Gestaltung und Farbschemata |
+| `js/app.js` | Start, Sperre beim Zurückkommen, Tageswechsel bei offener App |
+| `js/weg.js` | Wechsel zwischen den Bildschirmen, untere Leiste |
+| `js/db.js` | Speicher (IndexedDB) |
+| `js/tage.js` | Tage, Stufen, Speichern eines Eintrags |
+| `js/foto.js` | Fotos verkleinern und ablegen |
+| `js/krypto.js`, `js/sicherung.js` | Verschlüsselung und Sicherungsdatei |
+| `js/bilder.js`, `js/dom.js` | gezeichnete Bilder, Bausteine der Oberfläche |
+| `js/farben.js`, `js/sprueche.js`, `js/version.js` | Farbauswahl, Sprüche, Versionsnummer |
+| `js/schirme/eintrag.js` | Stimmung, Tracker, Tagebuch |
+| `js/schirme/rueckblick.js` | Monat, Tag, Jahr |
+| `js/schirme/keks.js` | Glückskeks |
+| `js/schirme/meins.js` | Sicherung, Einstellungen, Testbereich |
+| `js/schirme/sperre.js` | Einrichtung und Code-Sperre |
+| `erinnerung/*.ics` | Termindateien für „Abends erinnern“ |
+| `tests/*.mjs` | Prüfungen für Datenschutz, Offline-Liste und Dokumentation |
+
+### Datenbank
+
+Name `joumi`, Schema-Version 1. Der Testbereich nutzt eine eigene Datenbank, `joumi-test`.
+
+| Speicher | Inhalt |
+|---|---|
+| `tage` | ein Eintrag pro Datum: Stimmung, Stichwörter, Tracker, Text, Foto-Kennungen, Foto fürs Monatsblatt |
+| `fotos`, `mini` | Bilddaten und Vorschaubilder |
+| `kekse` | geöffnete Sprüche, mit Merkmal „behalten“ |
+| `werte` | Code-Prüfsumme, Schlüssel, eigene Stichwörter, Farbschema, Zeitpunkt der letzten Sicherung |
+
+**Bei neuen Datenarten zu beachten:** Datenbank und Sicherung kennen nur diese Inhalte. Jede neue Funktion mit eigenen Daten braucht drei Dinge: ein Update der Datenbank ohne Datenverlust, die Aufnahme in die Sicherung und einen Test, dass alte Sicherungen weiter laden.
+
+### Neues Farbschema
+
+Ein Block in `css/farben.css` und eine Zeile in `js/farben.js`. Die Auswahl unter „Meins, Farben“ zeigt es dann von selbst.
+
+## 6. Neue Version veröffentlichen
+
+1. `js/version.js` und die Cache-Nummer in `sw.js` erhöhen.
+2. Diese Dokumentation anpassen: Version, Datum, geänderte Abschnitte und Versionsverlauf. Erledigtes in den [Meilensteinen](MEILENSTEINE.md) abhaken.
+3. `node --test` ausführen. Der Test schlägt an, wenn Version und Dokumentation nicht zusammenpassen.
+4. Pull Request öffnen. Nach dem Übernehmen veröffentlicht GitHub Pages die Seite von selbst.
+5. Auf dem iPhone unter „Meins“ die Versionsnummer prüfen.
+
+**Prüfung auf dem iPhone nach Änderungen am Speicher**
+
+1. Testeintrag mit drei Fotos, Flugmodus, Neustart: alles noch da?
+2. Sichern, App löschen, neu hinzufügen, Sicherung laden: alles wieder da?
+3. Im Testbereich ein Testjahr mit 1.095 Fotos anlegen, sichern, löschen und wieder laden.
+4. Öffnet „Abends erinnern“ den Kalender?
+
+Alle vier Prüfungen sind am 25.12.2026 bestanden, die dritte mit Version 0.3.
+
+## 7. Bekannte Punkte
+
+- Direkt nach einem Neustart im Flugmodus lief die App einmal etwas hakelig. Die Ursache ist offen.
+- Nach dem Löschen großer Datenmengen kann die Speicheranzeige zu hoch sein, bis die App neu geöffnet wird. Das ist aus dem Quelltext von Safari abgeleitet und auf dem iPhone noch nicht bestätigt.
+- Version 0.4 ist im Browser geprüft, auf dem iPhone noch nicht.
+
+## 8. Versionsverlauf
+
+| Version | Datum | Änderungen |
+|---|---|---|
+| 0.4 | 25.12.2026 | Tageswechsel um 4 Uhr, Glückskeks mit Animation, Warnhinweise entfernt, Testkeks im Testbereich |
+| 0.3 | 25.12.2026 | Testbereich mit eigener Leiste klar getrennt, Fehlermeldung statt stummer Knöpfe |
+| 0.2 | 25.12.2026 | Testdaten in kleinen Schritten löschen und Speicherplatz freigeben, zusammen mit 0.3 veröffentlicht |
+| 0.1 | 25.12.2026 | Erste Testversion |

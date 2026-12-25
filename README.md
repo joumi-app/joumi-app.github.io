@@ -33,6 +33,7 @@ Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app
 - `js/db.js` Speicher, `js/krypto.js` und `js/sicherung.js` Verschlüsselung und Sicherung, `js/schirme/` die Bildschirme
 - `css/farben.css` und `js/farben.js` Farbschemata: ein neues Schema braucht einen Block in der ersten und eine Zeile in der zweiten Datei. Die Auswahl unter „Meins, Farben“ zeigt es dann von selbst.
 - `sw.js` Offline-Betrieb. Bei jeder Änderung die Nummer in `CACHE` erhöhen und `js/version.js` anpassen.
+- `docs/`: [Dokumentation](docs/DOKUMENTATION.md) und [Meilensteine](docs/MEILENSTEINE.md), bei jeder neuen Version mit anpassen
 - `node --test` prüft, dass keine fremden Adressen im Code stehen und die Offline-Liste vollständig ist.
 
 ## Offene Punkte
