@@ -5,17 +5,30 @@ import { wolke } from '../bilder.js';
 import { erstellen, laden, kopfLesen } from '../sicherung.js';
 import { neuerSchluessel } from '../krypto.js';
 import { FARBEN, farbe, farbeWaehlen } from '../farben.js';
-import { heute, versetzt, leer, fertigGeschrieben } from '../tage.js';
+import { heute, tageSeit, versetzt, leer, fertigGeschrieben } from '../tage.js';
 import { VERSION } from '../version.js';
 import * as db from '../db.js';
-const TAG = 86400000;
 
 export async function sicherungsstand() {
   const [letzte, tage] = await Promise.all([db.wert('letzteSicherung'), db.alleIds('tage')]);
-  const alter = letzte ? Math.floor((Date.now() - letzte) / TAG) : null;
+  const alter = letzte ? tageSeit(letzte) : null;
   ort.sicherungFaellig = tage.length > 0 && (alter == null || alter >= 7);
-  return { letzte, alter, tage: tage.length };
+  return { letzte, alter, tage: tage.length, aelter: tage.some(d => d < heute()) };
 }
+// Kommt beim Öffnen von selbst, sobald eine Sicherung fällig ist, höchstens einmal am Tag.
+// Ohne jede Sicherung erst ab dem zweiten Tag, damit er nicht in den ersten Eintrag platzt.
+export async function sicherungsHinweis() {
+  const { alter, tage, aelter } = await sicherungsstand();
+  if (!ort.sicherungFaellig || (alter == null && !aelter) || await db.wert('hinweisAm') === heute()) return;
+  if (ort.name !== 'heute' || document.querySelector('.huelle')) return; // nie über etwas anderes legen
+  await db.setzeWert('hinweisAm', heute());
+  hinweisZeigen(alter, tage);
+}
+const hinweisZeigen = (alter, tage) => blatt('Zeit für deine Sicherung', zu => [
+  h('p', null, alter == null ? `${tage === 1 ? 'Dein Eintrag liegt' : `Deine ${tage} Tage liegen`} bisher nur auf diesem Handy. Geht es verloren, ist alles weg.`
+    : `Die letzte ist ${alter} Tage alt. Was seitdem dazukam, liegt nur auf diesem Handy.`),
+  h('button.haupt', { onclick: () => { zu(); sichernDialog(); } }, 'Jetzt sichern'),
+  h('button.neben.breit', { onclick: zu }, 'Morgen erinnern')]);
 const vorTagen = n => n <= 0 ? 'von heute' : n === 1 ? 'von gestern' : `${n} Tage alt`;
 export const schluesselKarte = text => h('div.schluesselkarte', null, ...text.split('-').map(x => h('span', null, x)));
 const balken = () => { const b = h('progress', { max: 1, wert: 0 }), t = h('p.klein', { role: 'status' }, 'Geht los …'); return { el: [b, t], setze: a => { b.value = a; t.textContent = `${Math.round(a * 100)} Prozent`; } }; };
@@ -28,7 +41,7 @@ export function sichernDialog() {
     const box = h('div.stapel'), b = balken();
     box.append(h('p', null, 'Alle Einträge und Fotos kommen verschlüsselt in eine Datei.'), ...b.el);
     fertigGeschrieben().then(() => erstellen(b.setze)).then(({ datei, tage, fotos, fehlend }) => {
-      const erledigt = async () => { await db.setzeWert('letzteSicherung', Date.now()); zu(); await sicherungsstand(); if (ort.name === 'meins') gehe('meins'); meldung('Gesichert. Schau kurz nach, ob die Datei da ist.', 5000); };
+      const erledigt = async () => { await db.setzeWert('letzteSicherung', Date.now()); zu(); await sicherungsstand(); document.querySelector('.leiste .punkt')?.remove(); if (ort.name === 'meins') gehe('meins'); meldung('Gesichert. Schau kurz nach, ob die Datei da ist.', 5000); };
       const teilbar = navigator.canShare?.({ files: [datei] }) && matchMedia('(pointer: coarse)').matches;
       const speichern = async () => {
         if (teilbar) {
@@ -139,6 +152,7 @@ async function testbereich() {
         await db.leeren((n, von) => sagen(`${n.toLocaleString('de-DE')} von ${von.toLocaleString('de-DE')} Testfotos gelöscht …`));
       })),
       knopf('4. Sicherung wieder laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('meins'); meldung(`Geladen: ${n.tage} Tage, ${n.fotos} Fotos.`, 6000); }))),
+      knopf('5. Sicherungshinweis ansehen', () => hinweisZeigen(7, tage)),
       h('p.klein', null, 'Schlüssel für diesen Testbereich:'), schluesselKarte((await db.wert('schluessel')).text)),
     knopf('Testbereich verlassen', testVerlassen, 'haupt'), h('p.klein.mitte', null, `Version ${VERSION}`));
 }

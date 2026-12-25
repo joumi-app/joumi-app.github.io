@@ -1,6 +1,6 @@
 # Joumi: Dokumentation
 
-Beschriebene Version: **0.4** · Zuletzt geändert: 25.12.2026
+Beschriebene Version: **0.5** · Zuletzt geändert: 25.12.2026
 
 Joumi ist ein Tagebuch als Web-App für den iPhone-Home-Bildschirm. Alle Einträge bleiben auf dem Gerät. Was noch kommt, steht in den [Meilensteinen](MEILENSTEINE.md).
 
@@ -71,7 +71,7 @@ Er hat 16 Zeichen, entsteht bei der Einrichtung und gehört auf Papier. Er öffn
 - Die Datei heißt `joumi-JJJJ-MM-TT.joumi` und enthält Einträge, Fotos, Kekse und eigene Stichwörter. Nicht enthalten sind der Code und das gewählte Farbschema.
 - Sie ist mit AES-256-GCM verschlüsselt. Fehlende, vertauschte oder beschädigte Teile erkennt die App beim Laden.
 - Laden **ersetzt** alle Einträge auf dem Gerät. Die alten bleiben unberührt, bis die ganze Datei geprüft ist.
-- Ist die letzte Sicherung sieben Tage alt oder fehlt sie, zeigt „Meins“ einen Punkt und eine gelbe Karte. Ein Hinweis, der sich von selbst öffnet, fehlt noch (siehe Meilenstein 1).
+- Ist die letzte Sicherung sieben Tage alt oder fehlt sie, zeigt „Meins“ einen Punkt und eine gelbe Karte. Zusätzlich öffnet sich beim Öffnen der App von selbst ein Hinweis mit „Jetzt sichern“ und „Morgen erinnern“. Er kommt höchstens einmal am Tag, bis gesichert ist, und nur auf dem Bildschirm „Heute“. Ohne jede Sicherung erscheint er, sobald es einen Eintrag von einem früheren Tag gibt. Gezählt werden Kalendertage mit Wechsel um 4 Uhr.
 - Speichern muss man die Datei selbst, am besten in iCloud Drive. Bei drei Fotos am Tag wächst sie auf etwa 350 MB im Jahr.
 
 ### Datenschutz
@@ -125,7 +125,7 @@ Name `joumi`, Schema-Version 1. Der Testbereich nutzt eine eigene Datenbank, `jo
 | `tage` | ein Eintrag pro Datum: Stimmung, Stichwörter, Tracker, Text, Foto-Kennungen, Foto fürs Monatsblatt |
 | `fotos`, `mini` | Bilddaten und Vorschaubilder |
 | `kekse` | geöffnete Sprüche, mit Merkmal „behalten“ |
-| `werte` | Code-Prüfsumme, Schlüssel, eigene Stichwörter, Farbschema, Zeitpunkt der letzten Sicherung |
+| `werte` | Code-Prüfsumme, Schlüssel, eigene Stichwörter, Farbschema, Zeitpunkt der letzten Sicherung, Tag des letzten Hinweises |
 
 **Bei neuen Datenarten zu beachten:** Datenbank und Sicherung kennen nur diese Inhalte. Jede neue Funktion mit eigenen Daten braucht drei Dinge: ein Update der Datenbank ohne Datenverlust, die Aufnahme in die Sicherung und einen Test, dass alte Sicherungen weiter laden.
 
@@ -154,12 +154,13 @@ Alle vier Prüfungen sind am 25.12.2026 bestanden, die dritte mit Version 0.3.
 
 - Direkt nach einem Neustart im Flugmodus lief die App einmal etwas hakelig. Die Ursache ist offen.
 - Nach dem Löschen großer Datenmengen kann die Speicheranzeige zu hoch sein, bis die App neu geöffnet wird. Das ist aus dem Quelltext von Safari abgeleitet und auf dem iPhone noch nicht bestätigt.
-- Version 0.4 ist im Browser geprüft, auf dem iPhone noch nicht.
+- Version 0.5 ist im Browser geprüft, auf dem iPhone noch nicht.
 
 ## 8. Versionsverlauf
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 0.5 | 25.12.2026 | Hinweis zur Sicherung erscheint wöchentlich von selbst, im Testbereich jederzeit anzusehen |
 | 0.4 | 25.12.2026 | Tageswechsel um 4 Uhr, Glückskeks mit Animation, Warnhinweise entfernt, Testkeks im Testbereich |
 | 0.3 | 25.12.2026 | Testbereich mit eigener Leiste klar getrennt, Fehlermeldung statt stummer Knöpfe |
 | 0.2 | 25.12.2026 | Testdaten in kleinen Schritten löschen und Speicherplatz freigeben, zusammen mit 0.3 veröffentlicht |
