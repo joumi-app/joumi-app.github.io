@@ -1,6 +1,6 @@
 // Sicherung, Schlüssel, Code, Erinnerung, Farben und Testbereich.
 import { h, ic, blatt, meldung } from '../dom.js';
-import { melde, gehe, ort } from '../weg.js';
+import { melde, gehe, ort, testVerlassen } from '../weg.js';
 import { wolke } from '../bilder.js';
 import { erstellen, laden, kopfLesen } from '../sicherung.js';
 import { neuerSchluessel } from '../krypto.js';
@@ -116,20 +116,31 @@ const versionDialog = async () => {
   blatt(`Testversion ${VERSION}`, () => [
     h('p', null, `Belegt: ${groesse(platz.usage ?? 0)}. `, fest ? 'Das iPhone hat zugesagt, die Daten nicht von selbst zu löschen.' : 'Der Browser hat keinen dauerhaften Speicher zugesagt.'),
     h('p', null, 'Im Testbereich lässt sich ein ganzes Jahr mit 1.095 Testfotos anlegen und sichern. Er ist von deinen Einträgen getrennt.'),
-    h('button.neben.breit', { onclick: () => location.assign('./?test') }, 'Testbereich öffnen')]);
+    h('button.neben.breit', { onclick: async () => { await fertigGeschrieben(); location.assign('./?test'); } }, 'Testbereich öffnen')]);
 };
 
 // ---------- Testbereich: eigene Datenbank, echte Einträge bleiben unberührt ----------
 async function testbereich() {
+  await testSchluessel();
   const [tage, fotos, platz] = [(await db.alleIds('tage')).length, (await db.alleIds('fotos')).length, await navigator.storage?.estimate?.() ?? {}];
   const stand = h('p', { role: 'status' }, `Hier liegen ${tage} Testtage mit ${fotos.toLocaleString('de-DE')} Testfotos. Joumi belegt insgesamt ${groesse(platz.usage ?? 0)}.`);
+  // Lange Schritte zeigen ihren Fortschritt. Bis zum Ende sind die anderen Knöpfe gesperrt, Fehler bleiben stehen.
+  const lang = tun => async e => {
+    const alle = [...document.querySelectorAll('.schirm button, .leiste button')];
+    alle.forEach(b => { b.disabled = true; });
+    try { await tun(t => { stand.textContent = t; }); await gehe('meins'); }
+    catch (f) { console.error(f); stand.textContent = `Abgebrochen: ${f.name}, ${f.message}`; alle.forEach(b => { b.disabled = false; }); }
+  };
   const knopf = (t, tun, art = 'neben.breit') => h(`button.${art}`, { onclick: tun }, t);
   return h('main.schirm.test', null, h('header.kopf', null, h('h1', null, 'Testbereich'), h('p', null, 'Getrennt von deinen echten Einträgen.')),
-    h('section.karte.stapel', null, stand, knopf('1. Testjahr mit 1.095 Fotos anlegen', async e => { e.target.disabled = true; try { await testjahr(t => { stand.textContent = t; }); gehe('meins'); } catch (f) { stand.textContent = `Abgebrochen: ${f.name}, ${f.message}`; } }),
-      knopf('2. Sicherung erstellen', sichernDialog), knopf('3. Testdaten löschen', async () => { const s = await db.wert('schluessel'); await db.leeren(); await db.setzeWert('schluessel', s); gehe('meins'); }),
+    h('section.karte.stapel', null, stand, knopf('1. Testjahr mit 1.095 Fotos anlegen', lang(testjahr)),
+      knopf('2. Sicherung erstellen', sichernDialog), knopf('3. Testdaten löschen', lang(async sagen => {
+        sagen('Testdaten werden gelöscht …');
+        await db.leeren((n, von) => sagen(`${n.toLocaleString('de-DE')} von ${von.toLocaleString('de-DE')} Testfotos gelöscht …`));
+      })),
       knopf('4. Sicherung wieder laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('meins'); meldung(`Geladen: ${n.tage} Tage, ${n.fotos} Fotos.`, 6000); }))),
       h('p.klein', null, 'Schlüssel für diesen Testbereich:'), schluesselKarte((await db.wert('schluessel')).text)),
-    knopf('Testbereich verlassen', () => location.assign('./'), 'haupt'), h('p.klein.mitte', null, `Testversion ${VERSION}`));
+    knopf('Testbereich verlassen', testVerlassen, 'haupt'), h('p.klein.mitte', null, `Testversion ${VERSION}`));
 }
 async function testjahr(sagen) {
   // Zwölf Rauschbilder in echter Fotogröße (etwa 300 KB), damit die Datenmenge der eines echten Jahres entspricht.

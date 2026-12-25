@@ -2,7 +2,6 @@
 // tage: Einträge ohne Fotos · fotos: Bilddaten · mini: kleine Vorschaubilder · kekse: geöffnete Sprüche · werte: Einstellungen
 export const TEST = new URLSearchParams(location.search).has('test');
 const NAME = TEST ? 'joumi-test' : 'joumi';
-const LAGER = ['tage', 'fotos', 'mini', 'kekse', 'werte'];
 let verbindung = null;
 
 function oeffnen() {
@@ -68,20 +67,43 @@ export const loescheFoto = (id, tag, leer) => tx(['fotos', 'mini', 'tage'], 'rea
 
 export const verwirfFoto = id => tx(['fotos', 'mini'], 'readwrite', t => { t.objectStore('fotos').delete(id); t.objectStore('mini').delete(id); });
 
-// Letzter Schritt beim Laden einer Sicherung: erst hier wird Altes ersetzt, in einem Zug.
+// Fotos in kleinen Gruppen löschen. Hunderte Megabyte in einem Zug können das iPhone lange blockieren.
+async function fotosLoeschen(ids, fortschritt = () => {}) {
+  for (let i = 0; i < ids.length; i += 15) {
+    const teil = ids.slice(i, i + 15);
+    await tx(['fotos', 'mini'], 'readwrite', t => { for (const id of teil) { t.objectStore('fotos').delete(id); t.objectStore('mini').delete(id); } });
+    fortschritt(Math.min(i + 15, ids.length), ids.length);
+  }
+}
+
+// Letzter Schritt beim Laden einer Sicherung: erst hier wird Altes ersetzt, die Einträge in einem Zug.
 export async function ersetzeAlles({ tage, kekse, werte }) {
-  const behalten = new Set(tage.flatMap(t => t.fotos ?? []));
-  const weg = (await alleIds('fotos')).filter(id => !behalten.has(id));
-  return tx(LAGER, 'readwrite', t => {
+  await tx(['tage', 'kekse', 'werte'], 'readwrite', t => {
     t.objectStore('tage').clear(); t.objectStore('kekse').clear();
     for (const x of tage) t.objectStore('tage').put(x);
     for (const x of kekse) t.objectStore('kekse').put(x);
     for (const [k, v] of Object.entries(werte)) t.objectStore('werte').put(v, k);
-    for (const id of weg) { t.objectStore('fotos').delete(id); t.objectStore('mini').delete(id); }
   });
+  // Übrig gebliebene Fotos belegen nur Platz. Klappt das Aufräumen nicht, holt es das nächste Laden nach.
+  const behalten = new Set(tage.flatMap(t => t.fotos ?? []));
+  try { await fotosLoeschen((await alleIds('fotos')).filter(id => !behalten.has(id))); } catch (f) { console.warn(f); }
 }
-// Nur für den Testbereich.
-export const leeren = () => {
+// Nur für den Testbereich. Der Schlüssel bleibt, damit sich die Testsicherung danach laden lässt.
+export async function leeren(fortschritt) {
   if (!TEST) throw new Error('Nur im Testbereich erlaubt');
-  return tx(LAGER, 'readwrite', t => { for (const l of LAGER) t.objectStore(l).clear(); });
-};
+  await tx(['tage', 'kekse', 'werte'], 'readwrite', t => {
+    t.objectStore('tage').clear(); t.objectStore('kekse').clear();
+    t.objectStore('werte').delete('eigene'); t.objectStore('werte').delete('letzteSicherung');
+  });
+  await fotosLoeschen(await alleIds('fotos'), fortschritt);
+  // Ein geleerter Speicher behält auf dem Gerät oft seine Größe. Erst das Entfernen der ganzen Testdatenbank gibt den Platz frei.
+  const schluessel = await wert('schluessel');
+  (await oeffnen()).close(); verbindung = null;
+  await new Promise((ok, nein) => {
+    const uhr = setTimeout(() => nein(new Error('Die Fotos sind gelöscht, der Platz ist noch belegt. Wisch die App weg und tipp noch einmal auf Löschen')), 30000);
+    const r = indexedDB.deleteDatabase(NAME);
+    r.onsuccess = () => { clearTimeout(uhr); ok(); };
+    r.onerror = () => { clearTimeout(uhr); nein(r.error); };
+  });
+  await setzeWert('schluessel', schluessel);
+}
