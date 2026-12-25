@@ -1,1 +1,46 @@
-# joumi-app.github.io
+# Joumi
+
+Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app.github.io
+
+**Testversion 0.1.** Noch keine Einträge schreiben, die erhalten bleiben sollen (siehe „Prüfung auf dem iPhone“).
+
+## Was die App kann
+
+- **Heute:** Stimmung in fünf Stufen, was dabei war, Sport, Lesen und Lernen in Stufen, bis zu drei Fotos und ein kurzer Text. Frühere Tage lassen sich nachtragen.
+- **Rückblick:** Monatsblatt mit einem Foto des Tages im Kreis, einzelner Tag, vier Jahresübersichten.
+- **Keks:** täglich ein Spruch, gute Sprüche lassen sich behalten.
+- **Meins:** verschlüsselte Sicherung, Wiederherstellungsschlüssel, Code, Erinnerung über den Kalender, Farben.
+
+## Datenschutz und Sicherheit
+
+- Alle Einträge und Fotos liegen nur im Browserspeicher des Geräts. Es gibt kein Konto, keinen Server und keine Auswertung. Beim Öffnen wird kein fremder Server angesprochen. GitHub sieht als Anbieter der Seite wie jeder Webserver die IP-Adresse.
+- Fotos werden verkleinert (längste Seite 1.600 Punkte). Der Aufnahmeort geht dabei verloren.
+- Der Code schützt vor neugierigen Blicken. Die Daten auf dem Gerät selbst verschlüsselt er nicht.
+- Die Sicherung ist verschlüsselt (AES-256-GCM). Sie öffnet sich nur mit dem Wiederherstellungsschlüssel. Er ersetzt auch einen vergessenen Code. Sind Code und Schlüssel verloren, gibt es keinen Weg zurück.
+- Wird die App vom Home-Bildschirm gelöscht, sind die Einträge weg. Dann hilft nur eine Sicherung.
+- Unter dieser Adresse darf keine zweite Web-App liegen, sie würde sich den Speicher mit dem Tagebuch teilen.
+
+## Prüfung auf dem iPhone, vor dem ersten echten Eintrag
+
+1. Einen Testeintrag mit drei Fotos anlegen, Flugmodus an, App wegwischen, iPhone neu starten, App öffnen: alles noch da?
+2. Sicherung in „Dateien“ speichern, App vom Home-Bildschirm löschen, neu hinzufügen, Sicherung laden: alles wieder da?
+3. Meins, „Testversion 0.1“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden.
+4. „Abends erinnern“: Öffnet sich der Kalender mit dem Termin?
+
+## Aufbau
+
+- `index.html`, `css/`, `js/`: reines HTML, CSS und JavaScript, ohne Bibliotheken und ohne Bauschritt
+- `js/db.js` Speicher, `js/krypto.js` und `js/sicherung.js` Verschlüsselung und Sicherung, `js/schirme/` die Bildschirme
+- `css/farben.css` und `js/farben.js` Farbschemata: ein neues Schema braucht einen Block in der ersten und eine Zeile in der zweiten Datei. Die Auswahl unter „Meins, Farben“ zeigt es dann von selbst.
+- `sw.js` Offline-Betrieb. Bei jeder Änderung die Nummer in `CACHE` erhöhen und `js/version.js` anpassen.
+- `node --test` prüft, dass keine fremden Adressen im Code stehen und die Offline-Liste vollständig ist.
+
+## Offene Punkte
+
+- Noch nicht auf einem echten iPhone geprüft: Speicher, Fotoauswahl, Teilen der Sicherung, Kalendertermin, Tastatur.
+- Eine Sicherung kann nach einem Jahr etwa 330 MB groß sein. Schafft das iPhone das nicht, wird sie auf Monate aufgeteilt.
+- Weitere Farbschemata.
+
+## Lizenzen
+
+Schrift Outfit: SIL Open Font License 1.1, siehe `schrift/LIZENZ-Outfit.txt`.

@@ -1,0 +1,14 @@
+/* Farbschemata. Ein neues Schema braucht genau zwei Dinge: einen Block hier und eine Zeile in js/farben.js.
+   m = Stimmung, s = Sport, l = Lesen, e = Lernen; je höher die Zahl, desto mehr (bei m: desto dunkler der Tag). */
+:root, [data-farbe="rosa-mint"] {
+  --ink: #1F4540; --sec: #4B6964;
+  --bg0: #D9F3E8; --bg1: #FFFAF5; --bg2: #FDDCE3;
+  --h1: #F9C6D1; --h2: #B5E3D2; --base: #FFFAF9; --karte: #FFFFFF; --weiss: #FFFFFF;
+  --cta: #F7AFC0; --cta-text: #1F4540; --soft: #F7AFC0; --hinweis: #FBDD85;
+  --m0: #FBDD85; --m1: #F79FB4; --m2: #BDE7D8; --m3: #63B3A5; --m4: #2B6E6C; --m4-gesicht: #FFFFFF;
+  --chip: #EAF6F1; --d0: #F9BFA6; --d1: #96D3BE; --d2: #F79FB4; --d3: #63B3A5; --d4: #FBDD85; --d5: #B5E3D2;
+  --none: #E3ECE8; --tile: #F0F7F4; --road: #E3EFEA; --pin: #C3D6CF; --ring: #B9CEC6; --page: #FFF1F4; --sheet: #FFFDF6;
+  --s1: #D3F1E5; --s2: #AEE1CF; --s3: #7DCBB4; --s4: #47A78E; --s5: #1F7A66;
+  --l1: #FDDDE4; --l2: #F9BFCC; --l3: #F094A9; --l4: #D9627F; --l5: #AE3A59;
+  --e1: #FDEBC4; --e2: #FAD78A; --e3: #F0B94F; --e4: #D3922A; --e5: #9A6414;
+}
