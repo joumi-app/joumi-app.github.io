@@ -56,13 +56,12 @@ export async function codeAendern() {
 export function einrichten() {
   return new Promise(fertig => {
     const start = () => zeige(h('div.willkommen', null, h('div.logo', null, sonne(0)), kopf('Hallo bei Joumi', 'Dein Tagebuch, das nur auf diesem Handy liegt.'),
-      h('p.testhinweis', null, h('b', null, 'Testversion. '), 'Schreib noch nichts hinein, was du behalten willst. Erst wird geprüft, ob Speichern und Wiederherstellen auf dem iPhone sicher klappen.'),
       h('button.haupt', { onclick: neu }, 'Neu anfangen'),
       h('button.neben.breit', { onclick: () => dateiWaehlen(datei => ladenDialog(datei, code)) }, 'Sicherung laden')));
     async function neu() {
       const s = await neuerSchluessel();
       const zeigen = () => zeige(h('div.willkommen.schluessel', null, kopf('Schreib das auf', 'Das ist dein Wiederherstellungsschlüssel. Er öffnet die App, wenn du den Code vergisst, und jede Sicherung.'),
-        schluesselKarte(s.text), h('p.testhinweis', null, 'Am besten auf Papier, an einem Ort, den du wiederfindest. Sind Code und Schlüssel weg, kommt niemand mehr an deine Einträge, auch wir nicht.'),
+        schluesselKarte(s.text), h('p.merkzettel', null, 'Am besten auf Papier, an einem Ort, den du wiederfindest. Sind Code und Schlüssel weg, kommt niemand mehr an deine Einträge, auch wir nicht.'),
         h('button.haupt', { onclick: pruefen }, 'Ich habe ihn aufgeschrieben')));
       const pruefen = () => {
         const feld = h('input.feld.gross', { maxlength: 4, autocapitalize: 'characters', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Die letzten vier Zeichen' }), hinweis = h('p.fehler', { role: 'status' });

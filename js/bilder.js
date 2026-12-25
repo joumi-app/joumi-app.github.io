@@ -38,6 +38,16 @@ export function lernblatt(l) {
   const zeilen = [[28, 40], [58, 70], [88, 100], [116, 128]].map((z, i) => `<g${(l ?? 0) > i ? '' : ' opacity=".14"'}>${z.map(welle).join('')}</g>`).join('');
   return svg(104, 152, '0 0 104 152', `${l === 5 ? '<rect class="zweites" x="46" y="22" width="50" height="112" rx="5" transform="rotate(9 71 78)"/>' : ''}<rect class="bogen" x="22" y="10" width="60" height="132" rx="6"/><g class="schrift">${zeilen}</g><g class="zahlen"><text x="17" y="38">15</text><text x="17" y="68">30</text><text x="17" y="98">45</text><text x="17" y="126">60</text></g>`, 'lernblatt');
 }
-export const keksGanz = () => svg(280, 220, '0 0 240 188', '<ellipse cx="120" cy="168" rx="92" ry="10" fill="#000" opacity=".08"/><path d="M18 122C18 52 68 18 120 18s102 34 102 104c0 34-28 46-50 34-20-11-24-36-52-36s-32 25-52 36c-22 12-50 0-50-34z" fill="#F4CF9C"/><path d="M38 100C44 62 76 38 112 34" fill="none" stroke="#FBE6C6" stroke-width="9" stroke-linecap="round"/><path d="M120 18c-11 32-11 70 0 102M68 156c20-11 24-36 52-36s32 25 52 36" fill="none" stroke="#D7A263" stroke-width="5" stroke-linecap="round"/>');
+export const keksGanz = () => svg(280, 220, '0 0 240 188', '<ellipse cx="120" cy="168" rx="92" ry="10" fill="#000" opacity=".08"/><g class="keks-koerper"><path d="M18 122C18 52 68 18 120 18s102 34 102 104c0 34-28 46-50 34-20-11-24-36-52-36s-32 25-52 36c-22 12-50 0-50-34z" fill="#F4CF9C"/><path d="M38 100C44 62 76 38 112 34" fill="none" stroke="#FBE6C6" stroke-width="9" stroke-linecap="round"/><path d="M120 18c-11 32-11 70 0 102M68 156c20-11 24-36 52-36s32 25 52 36" fill="none" stroke="#D7A263" stroke-width="5" stroke-linecap="round"/><path class="riss" pathLength="100" d="M118 18l9 20-15 16 12 18-13 18 9 32"/></g>');
 const HALB = '<path d="M18 122C18 54 62 22 106 18l8 20-13 16 11 18-12 18 9 28c-22 5-24 28-41 38-22 12-50 0-50-34z" fill="#F4CF9C"/><path d="M38 100C44 66 68 46 92 38" fill="none" stroke="#FBE6C6" stroke-width="9" stroke-linecap="round"/><path d="M106 18l8 20-13 16 11 18-12 18 9 28" fill="none" stroke="#D7A263" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
-export const keksOffen = () => svg(375, 240, '0 0 390 250', `<g transform="translate(4 40) rotate(-16 80 90)">${HALB}</g><g transform="translate(386 40) scale(-1 1) rotate(-16 80 90)">${HALB}</g><g fill="#E3B77C"><circle cx="150" cy="196" r="5"/><circle cx="172" cy="214" r="3.500"/><circle cx="205" cy="200" r="4"/><circle cx="236" cy="212" r="5"/><circle cx="190" cy="184" r="3"/></g>`, 'keks-offen');
+export const keksOffen = () => svg(375, 240, '0 0 390 250', `<g class="haelfte">${HALB}</g><g transform="translate(390 0) scale(-1 1)"><g class="haelfte">${HALB}</g></g><g class="brocken" fill="#E3B77C"><circle cx="150" cy="196" r="5"/><circle cx="172" cy="214" r="3.500"/><circle cx="205" cy="200" r="4"/><circle cx="236" cy="212" r="5"/><circle cx="190" cy="184" r="3"/></g>`, 'keks-offen');
+
+// Krümel und bunte Punkte, die beim Aufspringen aus dem Keks fliegen. Bewegung in css/stil.css, "steigen".
+export const funken = () => h('div.funken', { 'aria-hidden': 'true' }, ...Array.from({ length: 30 }, (_, i) => {
+  const kruemel = i % 5 < 2, zufall = (von, bis) => von + Math.random() * (bis - von);
+  return h('i', { stil: {
+    '--x': `${((i + .5) / 30 - .5) * 330 + zufall(-22, 22)}px`, '--hoch': `${zufall(kruemel ? -120 : -270, kruemel ? -40 : -90)}px`, '--tief': `${zufall(90, 130)}px`,
+    '--g': `${zufall(kruemel ? 7 : 8, kruemel ? 15 : 14)}px`, '--rund': kruemel ? '40% 60% 55% 45%' : i % 3 ? '50%' : '2px', '--dreh': `${zufall(-400, 400)}deg`, '--dauer': `${zufall(.85, 1.35)}s`,
+    '--f': kruemel ? (i % 2 ? '#E3B77C' : '#F4CF9C') : `var(--${['m0', 'm1', 'm3', 'd0', 'h2'][i % 5]})`,
+  } });
+}));
