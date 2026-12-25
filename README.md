@@ -2,7 +2,7 @@
 
 Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app.github.io
 
-**Testversion 0.1.** Noch keine Einträge schreiben, die erhalten bleiben sollen (siehe „Prüfung auf dem iPhone“).
+**Testversion 0.2.** Noch keine Einträge schreiben, die erhalten bleiben sollen (siehe „Prüfung auf dem iPhone“).
 
 ## Was die App kann
 
@@ -24,7 +24,7 @@ Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app
 
 1. Einen Testeintrag mit drei Fotos anlegen, Flugmodus an, App wegwischen, iPhone neu starten, App öffnen: alles noch da?
 2. Sicherung in „Dateien“ speichern, App vom Home-Bildschirm löschen, neu hinzufügen, Sicherung laden: alles wieder da?
-3. Meins, „Testversion 0.1“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden.
+3. Meins, „Testversion 0.2“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden.
 4. „Abends erinnern“: Öffnet sich der Kalender mit dem Termin?
 
 ## Aufbau

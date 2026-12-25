@@ -123,10 +123,20 @@ const versionDialog = async () => {
 async function testbereich() {
   const [tage, fotos, platz] = [(await db.alleIds('tage')).length, (await db.alleIds('fotos')).length, await navigator.storage?.estimate?.() ?? {}];
   const stand = h('p', { role: 'status' }, `Hier liegen ${tage} Testtage mit ${fotos.toLocaleString('de-DE')} Testfotos. Joumi belegt insgesamt ${groesse(platz.usage ?? 0)}.`);
+  // Lange Schritte zeigen ihren Fortschritt. Bis zum Ende sind die anderen Knöpfe gesperrt, Fehler bleiben stehen.
+  const lang = tun => async e => {
+    const alle = [...e.target.closest('.schirm').querySelectorAll('button')];
+    alle.forEach(b => { b.disabled = true; });
+    try { await tun(t => { stand.textContent = t; }); await gehe('meins'); }
+    catch (f) { console.error(f); stand.textContent = `Abgebrochen: ${f.name}, ${f.message}`; alle.forEach(b => { b.disabled = false; }); }
+  };
   const knopf = (t, tun, art = 'neben.breit') => h(`button.${art}`, { onclick: tun }, t);
   return h('main.schirm.test', null, h('header.kopf', null, h('h1', null, 'Testbereich'), h('p', null, 'Getrennt von deinen echten Einträgen.')),
-    h('section.karte.stapel', null, stand, knopf('1. Testjahr mit 1.095 Fotos anlegen', async e => { e.target.disabled = true; try { await testjahr(t => { stand.textContent = t; }); gehe('meins'); } catch (f) { stand.textContent = `Abgebrochen: ${f.name}, ${f.message}`; } }),
-      knopf('2. Sicherung erstellen', sichernDialog), knopf('3. Testdaten löschen', async () => { const s = await db.wert('schluessel'); await db.leeren(); await db.setzeWert('schluessel', s); gehe('meins'); }),
+    h('section.karte.stapel', null, stand, knopf('1. Testjahr mit 1.095 Fotos anlegen', lang(testjahr)),
+      knopf('2. Sicherung erstellen', sichernDialog), knopf('3. Testdaten löschen', lang(async sagen => {
+        sagen('Testdaten werden gelöscht …');
+        await db.leeren((n, von) => sagen(`${n.toLocaleString('de-DE')} von ${von.toLocaleString('de-DE')} Testfotos gelöscht …`));
+      })),
       knopf('4. Sicherung wieder laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('meins'); meldung(`Geladen: ${n.tage} Tage, ${n.fotos} Fotos.`, 6000); }))),
       h('p.klein', null, 'Schlüssel für diesen Testbereich:'), schluesselKarte((await db.wert('schluessel')).text)),
     knopf('Testbereich verlassen', () => location.assign('./'), 'haupt'), h('p.klein.mitte', null, `Testversion ${VERSION}`));
