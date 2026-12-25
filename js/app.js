@@ -5,7 +5,7 @@ import { farbeLaden } from './farben.js';
 import { gehe, ort, verlassen } from './weg.js';
 import { heute } from './tage.js';
 import { sonne, huegel, wolke } from './bilder.js';
-import { sicherungsstand, testSchluessel } from './schirme/meins.js';
+import { sicherungsstand, sicherungsHinweis, testSchluessel } from './schirme/meins.js';
 import { einrichten, sperren, istGesperrt } from './schirme/sperre.js';
 import { picker } from './schirme/eintrag.js';
 import './schirme/rueckblick.js';
@@ -32,6 +32,7 @@ async function start() {
   navigator.storage?.persist?.().catch(() => {});
   await sicherungsstand();
   await gehe('heute');
+  await sicherungsHinweis();
   let weg = 0, tag = heute();
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) { weg = Date.now(); wurzel.classList.add('verdeckt'); return; }
@@ -39,7 +40,8 @@ async function start() {
     // Nach einer Minute wieder sperren. Während der Fotoauswahl gelten zehn Minuten.
     const grenze = picker.offen ? 600000 : 60000, lange = Date.now() - weg > grenze;
     if (lange && !istGesperrt()) { const p = sperren(); wurzel.classList.remove('verdeckt'); await p; } else wurzel.classList.remove('verdeckt');
-    if (tag !== heute() && !istGesperrt()) { tag = heute(); await sicherungsstand(); if (ort.name !== 'meins') gehe('heute'); }
+    if (tag !== heute() && !istGesperrt()) { tag = heute(); await sicherungsstand(); if (ort.name !== 'meins') await gehe('heute'); }
+    if (!istGesperrt()) await sicherungsHinweis();
   });
   addEventListener('pagehide', () => verlassen());
 }
