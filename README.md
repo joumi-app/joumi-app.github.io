@@ -2,11 +2,11 @@
 
 Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app.github.io
 
-**Testversion 0.3.** Noch keine Einträge schreiben, die erhalten bleiben sollen (siehe „Prüfung auf dem iPhone“).
+**Version 0.4.** Speichern, Wiederherstellen, ein volles Jahr mit 1.095 Fotos und der Kalendertermin sind auf einem iPhone geprüft.
 
 ## Was die App kann
 
-- **Heute:** Stimmung in fünf Stufen, was dabei war, Sport, Lesen und Lernen in Stufen, bis zu drei Fotos und ein kurzer Text. Frühere Tage lassen sich nachtragen.
+- **Heute:** Stimmung in fünf Stufen, was dabei war, Sport, Lesen und Lernen in Stufen, bis zu drei Fotos und ein kurzer Text. Frühere Tage lassen sich nachtragen. Ein neuer Tag beginnt um 4 Uhr, damit späte Einträge noch zum Abend davor gehören.
 - **Rückblick:** Monatsblatt mit einem Foto des Tages im Kreis, einzelner Tag, vier Jahresübersichten.
 - **Keks:** täglich ein Spruch, gute Sprüche lassen sich behalten.
 - **Meins:** verschlüsselte Sicherung, Wiederherstellungsschlüssel, Code, Erinnerung über den Kalender, Farben.
@@ -20,11 +20,11 @@ Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app
 - Wird die App vom Home-Bildschirm gelöscht, sind die Einträge weg. Dann hilft nur eine Sicherung.
 - Unter dieser Adresse darf keine zweite Web-App liegen, sie würde sich den Speicher mit dem Tagebuch teilen.
 
-## Prüfung auf dem iPhone, vor dem ersten echten Eintrag
+## Prüfung auf dem iPhone, nach größeren Änderungen am Speicher
 
 1. Einen Testeintrag mit drei Fotos anlegen, Flugmodus an, App wegwischen, iPhone neu starten, App öffnen: alles noch da?
 2. Sicherung in „Dateien“ speichern, App vom Home-Bildschirm löschen, neu hinzufügen, Sicherung laden: alles wieder da?
-3. Meins, „Testversion 0.3“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden.
+3. Meins, „Version 0.4“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden. Unter „Testkeks“ lässt sich der Keks beliebig oft öffnen.
 4. „Abends erinnern“: Öffnet sich der Kalender mit dem Termin?
 
 ## Aufbau
@@ -37,8 +37,7 @@ Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app
 
 ## Offene Punkte
 
-- Noch nicht auf einem echten iPhone geprüft: Speicher, Fotoauswahl, Teilen der Sicherung, Kalendertermin, Tastatur.
-- Eine Sicherung kann nach einem Jahr etwa 330 MB groß sein. Schafft das iPhone das nicht, wird sie auf Monate aufgeteilt.
+- Im Flugmodus direkt nach einem Neustart lief die App einmal etwas hakelig, Ursache offen.
 - Weitere Farbschemata.
 
 ## Lizenzen

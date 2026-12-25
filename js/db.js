@@ -53,6 +53,7 @@ export const setzeWert = (name, v) => tx(['werte'], 'readwrite', t => { t.object
 
 export const legeTag = tag => tx(['tage'], 'readwrite', t => { t.objectStore('tage').put(tag); });
 export const loescheTag = datum => tx(['tage'], 'readwrite', t => { t.objectStore('tage').delete(datum); });
+export const loescheKeks = datum => tx(['kekse'], 'readwrite', t => { t.objectStore('kekse').delete(datum); });
 export const legeKeks = k => tx(['kekse'], 'readwrite', t => { t.objectStore('kekse').put(k); });
 
 // Foto und Eintrag gehören zusammen und werden deshalb gemeinsam geschrieben.

@@ -42,6 +42,6 @@ function leiste(aktiv) {
   const knopf = (k, name, ziel) => h('button', { 'aria-current': k === aktiv ? 'page' : null, onclick: () => gehe(ziel) }, ic(k, 21), name,
     k === 'meins' && ort.sicherungFaellig && h('i.punkt', { 'aria-label': 'Sicherung fällig' }));
   // Im Testbereich gibt es kein "Heute", damit ihn niemand mit dem echten Tagebuch verwechselt.
-  if (TEST) return h('nav.leiste.im-test', { 'aria-label': 'Testbereich' }, h('button', { onclick: testVerlassen }, ic('links', 21), 'Verlassen'), knopf('jahr', 'Testrückblick', 'monat'), knopf('meins', 'Testbereich', 'meins'));
+  if (TEST) return h('nav.leiste.im-test', { 'aria-label': 'Testbereich' }, h('button', { onclick: testVerlassen }, ic('links', 21), 'Verlassen'), knopf('jahr', 'Rückblick', 'monat'), knopf('keks', 'Testkeks', 'keks'), knopf('meins', 'Testbereich', 'meins'));
   return h('nav.leiste', { 'aria-label': 'Hauptmenü' }, knopf('heute', 'Heute', 'heute'), knopf('jahr', 'Rückblick', 'monat'), knopf('keks', 'Keks', 'keks'), knopf('meins', 'Meins', 'meins'));
 }

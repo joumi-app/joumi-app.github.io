@@ -108,12 +108,12 @@ melde('meins', async () => {
       zeile('Sicherung laden', 'Etwa auf einem neuen Handy', 'laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('monat'); meldung(`Geladen: ${n.tage} Tage, ${n.fotos} Fotos.`, 5000); }))),
       zeile('Abends erinnern', 'Als Termin in deinem Kalender', 'kalender', erinnern),
       zeile('Farben', farbe().name, 'farben', farbenDialog)),
-    h('button.version', { onclick: versionDialog }, `Testversion ${VERSION}`));
+    h('button.version', { onclick: versionDialog }, `Version ${VERSION}`));
 }, 'meins');
 
 const versionDialog = async () => {
   const [fest, platz] = await Promise.all([navigator.storage?.persisted?.() ?? false, navigator.storage?.estimate?.() ?? {}]);
-  blatt(`Testversion ${VERSION}`, () => [
+  blatt(`Version ${VERSION}`, () => [
     h('p', null, `Belegt: ${groesse(platz.usage ?? 0)}. `, fest ? 'Das iPhone hat zugesagt, die Daten nicht von selbst zu löschen.' : 'Der Browser hat keinen dauerhaften Speicher zugesagt.'),
     h('p', null, 'Im Testbereich lässt sich ein ganzes Jahr mit 1.095 Testfotos anlegen und sichern. Er ist von deinen Einträgen getrennt.'),
     h('button.neben.breit', { onclick: async () => { await fertigGeschrieben(); location.assign('./?test'); } }, 'Testbereich öffnen')]);
@@ -123,7 +123,7 @@ const versionDialog = async () => {
 async function testbereich() {
   await testSchluessel();
   const [tage, fotos, platz] = [(await db.alleIds('tage')).length, (await db.alleIds('fotos')).length, await navigator.storage?.estimate?.() ?? {}];
-  const stand = h('p', { role: 'status' }, `Hier liegen ${tage} Testtage mit ${fotos.toLocaleString('de-DE')} Testfotos. Joumi belegt insgesamt ${groesse(platz.usage ?? 0)}.`);
+  const stand = h('p', { role: 'status' }, `Hier liegen ${tage} Testtage mit ${fotos.toLocaleString('de-DE')} Testfotos. Joumi belegt insgesamt ${groesse(platz.usage ?? 0)}. Gelöschtes zieht das iPhone oft erst ab, wenn du die App wegwischst und neu öffnest.`);
   // Lange Schritte zeigen ihren Fortschritt. Bis zum Ende sind die anderen Knöpfe gesperrt, Fehler bleiben stehen.
   const lang = tun => async e => {
     const alle = [...document.querySelectorAll('.schirm button, .leiste button')];
@@ -140,7 +140,7 @@ async function testbereich() {
       })),
       knopf('4. Sicherung wieder laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('meins'); meldung(`Geladen: ${n.tage} Tage, ${n.fotos} Fotos.`, 6000); }))),
       h('p.klein', null, 'Schlüssel für diesen Testbereich:'), schluesselKarte((await db.wert('schluessel')).text)),
-    knopf('Testbereich verlassen', testVerlassen, 'haupt'), h('p.klein.mitte', null, `Testversion ${VERSION}`));
+    knopf('Testbereich verlassen', testVerlassen, 'haupt'), h('p.klein.mitte', null, `Version ${VERSION}`));
 }
 async function testjahr(sagen) {
   // Zwölf Rauschbilder in echter Fotogröße (etwa 300 KB), damit die Datenmenge der eines echten Jahres entspricht.

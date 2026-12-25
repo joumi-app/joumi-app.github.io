@@ -18,7 +18,9 @@ export const stufeText = (t, i) => {
 const zwei = n => String(n).padStart(2, '0');
 export const iso = d => `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
 export const alsDatum = s => { const [j, m, t] = s.split('-').map(Number); return new Date(j, m - 1, t, 12); };
-export const heute = () => iso(new Date());
+// Der Tag wechselt erst um 4 Uhr. Wer nach Mitternacht einträgt, landet noch beim Abend davor.
+const TAGESWECHSEL = 4;
+export const heute = () => { const d = new Date(); d.setHours(d.getHours() - TAGESWECHSEL); return iso(d); };
 export const versetzt = (s, n) => { const d = alsDatum(s); d.setDate(d.getDate() + n); return iso(d); };
 export const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
