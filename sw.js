@@ -1,5 +1,5 @@
 // Offline-Betrieb. Bei jeder Änderung an einer Datei dieser Liste die Nummer erhöhen (und js/version.js).
-const CACHE = 'joumi-5';
+const CACHE = 'joumi-6';
 const DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'css/farben.css', 'css/stil.css', 'schrift/outfit.woff2', 'symbole/icon-180.png', 'symbole/icon-192.png', 'symbole/icon-512.png',
   'js/app.js', 'js/bilder.js', 'js/db.js', 'js/dom.js', 'js/farben.js', 'js/foto.js', 'js/krypto.js', 'js/sicherung.js', 'js/sprueche.js', 'js/tage.js', 'js/version.js', 'js/weg.js',
   'js/schirme/eintrag.js', 'js/schirme/keks.js', 'js/schirme/meins.js', 'js/schirme/rueckblick.js', 'js/schirme/sperre.js'];

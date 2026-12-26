@@ -54,20 +54,23 @@ export function meldung(text, dauer = 3500) {
   document.querySelector('#geraet').append(m);
   if (dauer) zeit = setTimeout(() => m.remove(), dauer);
 }
-// Blatt, das von unten kommt. bauen(zu) liefert den Inhalt.
-export function blatt(titel, bauen, { fest = false } = {}) {
+// Blatt, das von unten kommt. bauen(zu, halten) liefert den Inhalt. halten(true) verhindert das Schließen, solange etwas läuft.
+export function blatt(titel, bauen) {
+  let fest = false;
   const vorher = document.activeElement;
   document.querySelector('.meldung[data-bleibt=false]')?.remove();
   const zu = () => { huelle.remove(); document.removeEventListener('keydown', taste); vorher?.focus?.({ preventScroll: true }); };
   const taste = e => { if (e.key === 'Escape' && !fest) zu(); };
-  const inhalt = h('div.blatt-inhalt');
+  const halten = an => { fest = an; kreuz.hidden = an; huelle.toggleAttribute('data-fest', an); };
+  const inhalt = h('div.blatt-inhalt'), kreuz = h('button.rund', { 'aria-label': 'Schließen', onclick: zu }, ic('x', 20));
   const kasten = h('section.blatt', { role: 'dialog', 'aria-modal': 'true', 'aria-label': titel, tabindex: '-1' },
-    h('header', null, h('h2', null, titel), !fest && h('button.rund', { 'aria-label': 'Schließen', onclick: zu }, ic('x', 20))), inhalt);
+    h('header', null, h('h2', null, titel), kreuz), inhalt);
   const huelle = h('div.huelle', { onclick: e => { if (e.target === huelle && !fest) zu(); } }, kasten);
-  inhalt.append(...[bauen(zu)].flat().filter(Boolean));
+  inhalt.append(...[bauen(zu, halten)].flat().filter(Boolean));
   document.querySelector('#geraet').append(huelle);
   document.addEventListener('keydown', taste);
   kasten.focus({ preventScroll: true });
   return zu;
 }
-export const blaetterZu = () => document.querySelectorAll('.huelle, .grossbild').forEach(x => x.remove());
+export const gehaltene = () => document.querySelectorAll('.huelle[data-fest]');
+export const blaetterZu = () => document.querySelectorAll('.huelle:not([data-fest]), .grossbild').forEach(x => x.remove());

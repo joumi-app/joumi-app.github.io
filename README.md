@@ -2,7 +2,7 @@
 
 Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app.github.io
 
-**Version 0.5.** Speichern, Wiederherstellen, ein volles Jahr mit 1.095 Fotos und der Kalendertermin sind auf einem iPhone geprüft.
+**Version 0.6.** Speichern, Wiederherstellen, ein volles Jahr mit 1.095 Fotos und der Kalendertermin sind auf einem iPhone geprüft.
 
 ## Was die App kann
 
@@ -24,7 +24,7 @@ Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app
 
 1. Einen Testeintrag mit drei Fotos anlegen, Flugmodus an, App wegwischen, iPhone neu starten, App öffnen: alles noch da?
 2. Sicherung in „Dateien“ speichern, App vom Home-Bildschirm löschen, neu hinzufügen, Sicherung laden: alles wieder da?
-3. Meins, „Version 0.5“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden. Unter „Testkeks“ lässt sich der Keks beliebig oft öffnen.
+3. Meins, „Version 0.6“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden. Unter „Testkeks“ lässt sich der Keks beliebig oft öffnen.
 4. „Abends erinnern“: Öffnet sich der Kalender mit dem Termin?
 
 ## Aufbau
@@ -34,7 +34,7 @@ Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app
 - `css/farben.css` und `js/farben.js` Farbschemata: ein neues Schema braucht einen Block in der ersten und eine Zeile in der zweiten Datei. Die Auswahl unter „Meins, Farben“ zeigt es dann von selbst.
 - `sw.js` Offline-Betrieb. Bei jeder Änderung die Nummer in `CACHE` erhöhen und `js/version.js` anpassen.
 - `docs/`: [Dokumentation](docs/DOKUMENTATION.md) und [Meilensteine](docs/MEILENSTEINE.md), bei jeder neuen Version mit anpassen
-- `node --test` prüft, dass keine fremden Adressen im Code stehen und die Offline-Liste vollständig ist.
+- `node --test` prüft Speichern, Sichern und Laden, alte Sicherungsdateien, den Tageswechsel, dass keine fremden Adressen im Code stehen und die Offline-Liste vollständig ist.
 
 ## Offene Punkte
 

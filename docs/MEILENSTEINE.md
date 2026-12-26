@@ -1,6 +1,6 @@
 # Joumi: Meilensteine
 
-Stand: 25.12.2026, Version 0.5 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
+Stand: 26.12.2026, Version 0.6 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
 
 **Fest** heißt: so gewünscht oder entschieden. **Vorschlag** heißt: noch nicht bestätigt. Alle Termine sind Vorschläge.
 
@@ -21,13 +21,15 @@ Stand: 25.12.2026, Version 0.5 · Was die App heute kann, steht in der [Dokument
 
 - [x] Keks-Animation auf dem iPhone geprüft
 - [ ] Eintrag nach Mitternacht auf dem iPhone prüfen
-- [ ] Version 0.5 auf dem iPhone prüfen: Hinweis zur Sicherung im Testbereich
+- [ ] Version 0.6 auf dem iPhone prüfen: Fotos hinzufügen, Sicherung laden und abbrechen, Hinweis zur Sicherung im Testbereich
 - [ ] Wiederherstellungsschlüssel liegt auf Papier an einem festen Ort
 - [ ] Erste Sicherung liegt außerhalb des Handys, zum Beispiel in iCloud Drive
 
 **Zu bauen**
 
 - [x] **Wöchentlicher Hinweis zur Sicherung, der von selbst erscheint (fest).** Fertig mit Version 0.5.
+- [x] Fünf Fehler aus einer externen Prüfung von Version 0.5, zwei davon mit Datenverlust. Fertig mit Version 0.6.
+- [x] Automatische Tests für Speichern, Sicherung und alte Sicherungsdateien. Fertig mit Version 0.6.
 - [ ] Fehler aus den Testtagen
 
 **Nach 14 Tagen beantworten:** Was hat genervt? Was wurde nie benutzt? Was hat gefehlt?

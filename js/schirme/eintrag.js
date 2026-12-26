@@ -13,7 +13,7 @@ melde('heute', async ({ datum = heute() } = {}) => {
   const mitte = h('div.himmel-mitte'), wahl = h('div.stimmungen', { role: 'group', 'aria-label': 'Stimmung wählen' });
   const zeile = h('div.zeile'), chips = h('div.chips', { role: 'group', 'aria-label': 'Was war dabei?' });
   const s = sonne(tag.stimmung); mitte.append(s);
-  const knoepfe = STIMMUNG.map((n, i) => h('button', { onclick: () => { tag.stimmung = i; sichern(tag); malen(); } }, h('i', { stil: { background: `var(--m${i})` } }), n));
+  const knoepfe = STIMMUNG.map((n, i) => h('button', { onclick: () => { tag.stimmung = i; sichern(tag, 'stimmung'); malen(); } }, h('i', { stil: { background: `var(--m${i})` } }), n));
   wahl.append(...knoepfe);
   function malen() {
     const neu = sonne(tag.stimmung), alt = mitte.firstChild;
@@ -39,7 +39,7 @@ melde('heute', async ({ datum = heute() } = {}) => {
 const chip = (name, symbol, an, farbe, tun) => h('button.chip', { 'aria-pressed': an, onclick: tun, stil: { '--an': `var(--d${farbe})` } }, symbol, h('span', null, name));
 function umschalten(tag, name) {
   tag.dabei = tag.dabei.includes(name) ? tag.dabei.filter(x => x !== name) : [...tag.dabei, name];
-  sichern(tag);
+  sichern(tag, 'dabei');
 }
 async function eigenes(tag, fertig) {
   let liste = await db.wert('eigene') ?? [];
@@ -75,7 +75,7 @@ melde('tracker', async ({ datum = heute() }) => {
       tag.dabei = tag.dabei.filter(x => x !== 'Sport');
       if (i) tag.dabei.push('Sport');
     }
-    sichern(tag); malen();
+    sichern(tag, t, ...(t === 'sport' ? ['dabei'] : [])); malen();
   };
   const kopf = (t, wert) => h('div.kartenkopf', null, h('h2', null, TRACKER[t].name), wert);
   function sport() {
@@ -106,43 +106,48 @@ melde('tracker', async ({ datum = heute() }) => {
 }, 'heute');
 
 // ---------- Fotos und Text ----------
+// Fotos werden im Hintergrund verkleinert, auch wenn man den Bildschirm verlässt. Wer zurückkommt, sieht den Stand.
+const inArbeit = new Set(), fotosNeu = datum => document.dispatchEvent(new CustomEvent('fotos', { detail: datum }));
 melde('tagebuch', async ({ datum = heute() }) => {
   const tag = await tagHolen(datum), plaetze = h('div.fotos'), zahl = h('p.klein', { 'aria-live': 'polite' });
   const auswahl = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: laden, oncancel: () => { picker.offen = 0; } });
-  let laeuft = false;
   async function laden() {
     picker.offen = 0;
     const alle = [...auswahl.files], platz = 3 - tag.fotos.length, dateien = alle.slice(0, platz);
     auswahl.value = '';
     if (!dateien.length) return;
-    laeuft = true; await malen();
+    inArbeit.add(datum); fotosNeu(datum);
     let fehler = 0;
-    for (const d of dateien) { try { await hinzufuegen(tag, d); } catch (f) { console.warn(f); fehler++; } await malen(); }
-    laeuft = false; await malen();
+    for (const d of dateien) { try { await hinzufuegen(datum, d); } catch (f) { console.warn(f); fehler++; } fotosNeu(datum); }
+    inArbeit.delete(datum); fotosNeu(datum);
     if (fehler) meldung(fehler > 1 ? `${fehler} Fotos ließen sich nicht übernehmen.` : 'Ein Foto ließ sich nicht übernehmen.', 6000);
     else if (alle.length > platz) meldung('Mehr als drei Fotos passen nicht in einen Tag.');
   }
   const oeffnen = () => { picker.offen = Date.now(); auswahl.click(); };
+  let stand = 0;
   async function malen() {
-    const n = tag.fotos.length;
-    const urls = await Promise.all(tag.fotos.map((id, i) => bild(id, i ? 'mini' : 'fotos')));
+    const meiner = ++stand, { fotos } = await tagHolen(datum), n = fotos.length, laeuft = inArbeit.has(datum);
+    const urls = await Promise.all(fotos.map((id, i) => bild(id, i ? 'mini' : 'fotos')));
+    if (meiner !== stand) return; // inzwischen gibt es einen neueren Stand
+    tag.fotos = fotos;
     plaetze.replaceChildren(...[0, 1, 2].map(i => i < n
-      ? h('div.foto', null, h('img', { src: urls[i], alt: `Foto ${i + 1}` }), h('button', { 'aria-label': `Foto ${i + 1} entfernen`, onclick: () => weg(i) }, h('span', null, ic('x', 16))))
+      ? h('div.foto', null, h('img', { src: urls[i], alt: `Foto ${i + 1}` }), h('button', { 'aria-label': `Foto ${i + 1} entfernen`, onclick: () => weg(fotos[i]) }, h('span', null, ic('x', 16))))
       : h('button.foto.frei', { onclick: oeffnen, disabled: laeuft, 'data-naechstes': i === n, 'aria-label': 'Foto hinzufügen' }, h('span', null, ic(i ? 'plus' : 'kamera', i ? 22 : 28)), i === n && laeuft ? 'Lädt …' : i ? 'Foto' : 'Foto hinzufügen')));
     zahl.textContent = n ? `${n} von 3 Fotos` : 'Noch kein Foto. Bis zu drei sind möglich.';
   }
-  const weg = i => blatt('Foto entfernen?', zu => [h('p', null, 'Es verschwindet aus diesem Tag. In deiner Fotos-App bleibt es, falls es dort liegt.'),
-    h('button.haupt', { onclick: async () => { zu(); await entfernen(tag, tag.fotos[i], istLeer); malen(); } }, 'Entfernen'), h('button.neben.breit', { onclick: zu }, 'Behalten')]);
+  const weg = id => blatt('Foto entfernen?', zu => [h('p', null, 'Es verschwindet aus diesem Tag. In deiner Fotos-App bleibt es, falls es dort liegt.'),
+    h('button.haupt', { onclick: async () => { zu(); await entfernen(datum, id); malen(); } }, 'Entfernen'), h('button.neben.breit', { onclick: zu }, 'Behalten')]);
 
   let uhr;
-  const speichern = () => { clearTimeout(uhr); uhr = null; return sichern(tag); };
+  const speichern = () => { clearTimeout(uhr); uhr = null; return sichern(tag, 'text'); };
   const text = h('textarea', { 'aria-label': 'Kurz notiert', placeholder: datum === heute() ? 'Was bleibt von heute?' : 'Was bleibt von diesem Tag?', maxlength: 2000, wert: tag.text,
     oninput: () => { tag.text = text.value; clearTimeout(uhr); uhr = setTimeout(speichern, 400); },
     onfocus: () => document.documentElement.classList.add('schreibt'),
     onblur: () => { document.documentElement.classList.remove('schreibt'); if (uhr) speichern(); } });
   const raus = () => { if (uhr) speichern(); };
-  document.addEventListener('visibilitychange', raus);
-  beimVerlassen(() => { document.removeEventListener('visibilitychange', raus); document.documentElement.classList.remove('schreibt'); return uhr ? speichern() : null; });
+  const nachladen = e => { if (e.detail === datum) malen(); };
+  document.addEventListener('visibilitychange', raus); document.addEventListener('fotos', nachladen);
+  beimVerlassen(() => { document.removeEventListener('visibilitychange', raus); document.removeEventListener('fotos', nachladen); document.documentElement.classList.remove('schreibt'); return uhr ? speichern() : null; });
   await malen();
   return h('main.schirm.tagebuch', null,
     h('header.kopf.zurueck', null, h('button.rund', { 'aria-label': 'Zurück zu Sport, Lesen, Lernen', onclick: () => gehe('tracker', { datum }) }, ic('links')),
