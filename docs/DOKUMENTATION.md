@@ -1,6 +1,6 @@
 # Joumi: Dokumentation
 
-Beschriebene Version: **0.5** · Zuletzt geändert: 25.12.2026
+Beschriebene Version: **0.5** · Zuletzt geändert: 26.12.2026
 
 Joumi ist ein Tagebuch als Web-App für den iPhone-Home-Bildschirm. Alle Einträge bleiben auf dem Gerät. Was noch kommt, steht in den [Meilensteinen](MEILENSTEINE.md).
 
@@ -154,7 +154,9 @@ Alle vier Prüfungen sind am 25.12.2026 bestanden, die dritte mit Version 0.3.
 
 - Direkt nach einem Neustart im Flugmodus lief die App einmal etwas hakelig. Die Ursache ist offen.
 - Nach dem Löschen großer Datenmengen kann die Speicheranzeige zu hoch sein, bis die App neu geöffnet wird. Das ist aus dem Quelltext von Safari abgeleitet und auf dem iPhone noch nicht bestätigt.
-- Version 0.5 ist im Browser geprüft, auf dem iPhone noch nicht.
+- Auf dem iPhone fehlte mit Version 0.5 die Animation des Glückskekses, mit 0.4 lief sie. Im Browser ist der Fehler nicht nachzustellen, die Ursache ist offen (siehe [Meilensteine](MEILENSTEINE.md)).
+- Ohne Animation öffnet sich der Keks immer, wenn auf dem iPhone „Bewegung reduzieren“ eingeschaltet ist. Das ist Absicht.
+- Der Hinweis zur Sicherung aus Version 0.5 ist im Browser geprüft, auf dem iPhone noch nicht.
 
 ## 8. Versionsverlauf
 

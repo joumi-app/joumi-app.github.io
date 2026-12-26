@@ -1,6 +1,6 @@
 # Joumi: Meilensteine
 
-Stand: 25.12.2026, Version 0.5 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
+Stand: 26.12.2026, Version 0.5 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
 
 **Fest** heißt: so gewünscht oder entschieden. **Vorschlag** heißt: noch nicht bestätigt. Alle Termine sind Vorschläge.
 
@@ -29,6 +29,11 @@ Stand: 25.12.2026, Version 0.5 · Was die App heute kann, steht in der [Dokument
 
 - [x] **Wöchentlicher Hinweis zur Sicherung, der von selbst erscheint (fest).** Fertig mit Version 0.5.
 - [ ] Fehler aus den Testtagen
+
+**Für die nächste Version vorgemerkt, zusammen mit neuen Funktionen (fest)**
+
+- [ ] **Keks-Animation fehlt auf dem iPhone mit Version 0.5.** Mit 0.4 lief sie dort. Der Code der Animation ist in beiden Versionen gleich, und im Browser läuft sie. Die Ursache ist offen. Zuerst prüfen: War der Keks an dem Tag schon offen? Ist auf dem iPhone „Bewegung reduzieren“ eingeschaltet?
+- [ ] Im Testbereich anzeigen, ob das iPhone „Bewegung reduzieren“ meldet (Vorschlag)
 
 **Nach 14 Tagen beantworten:** Was hat genervt? Was wurde nie benutzt? Was hat gefehlt?
 
