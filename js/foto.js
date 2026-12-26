@@ -1,6 +1,6 @@
 // Fotos verkleinern. Dabei fallen auch versteckte Angaben wie der Aufnahmeort weg.
 import * as db from './db.js';
-import { anreihen, zufaellig } from './tage.js';
+import { anreihen, zufaellig, tagHolen, istLeer } from './tage.js';
 const KANTE = 1600, ZIEL = 330000, MINI = 240;
 
 async function lesen(datei) {
@@ -24,20 +24,18 @@ export async function verkleinern(datei) {
   c.width = m.width = 0; // gibt den Bildspeicher auf dem iPhone sofort frei
   return erg;
 }
-export async function hinzufuegen(tag, datei) {
-  const b = await verkleinern(datei), id = crypto.randomUUID();
-  return anreihen(async () => {
-    if (tag.fotos.length >= 3) return;
-    const fotos = [...tag.fotos, id], neu = { ...tag, fotos, kreis: zufaellig(fotos), geaendert: Date.now() };
-    await db.legeFoto({ id, typ: b.typ, daten: b.gross }, { id, daten: b.mini }, neu);
-    tag.fotos = fotos; tag.kreis = neu.kreis;
-  });
-}
-export const entfernen = (tag, id, istLeer) => anreihen(async () => {
-  const fotos = tag.fotos.filter(x => x !== id), kreis = tag.kreis === id ? zufaellig(fotos) : tag.kreis;
-  const neu = { ...tag, fotos, kreis, geaendert: Date.now() };
+// Beides liest erst den gespeicherten Eintrag und ändert dort nur die Fotos (siehe sichern in tage.js).
+export const ablegen = (datum, b) => anreihen(async () => {
+  const tag = await tagHolen(datum), id = crypto.randomUUID();
+  if (tag.fotos.length >= 3) return;
+  const fotos = [...tag.fotos, id];
+  await db.legeFoto({ id, typ: b.typ, daten: b.gross }, { id, daten: b.mini }, { ...tag, fotos, kreis: zufaellig(fotos), geaendert: Date.now() });
+});
+export const hinzufuegen = async (datum, datei) => ablegen(datum, await verkleinern(datei));
+export const entfernen = (datum, id) => anreihen(async () => {
+  const tag = await tagHolen(datum), fotos = tag.fotos.filter(x => x !== id);
+  const neu = { ...tag, fotos, kreis: tag.kreis === id ? zufaellig(fotos) : tag.kreis, geaendert: Date.now() };
   await db.loescheFoto(id, neu, istLeer(neu));
-  tag.fotos = fotos; tag.kreis = kreis;
 });
 // Die Adresse wird freigegeben, sobald der Bildschirm wechselt (siehe weg.js).
 export async function bild(id, art = 'mini') {

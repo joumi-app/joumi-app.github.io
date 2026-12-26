@@ -34,14 +34,19 @@ export const tagHolen = async datum => ({ ...leer(datum), ...await db.holen('tag
 
 // Schreibvorgänge laufen nacheinander, damit ein älterer Stand nie einen neueren überschreibt.
 let kette = Promise.resolve();
-export function anreihen(fn) {
+export function anreihen(fn, leise = false) {
   const p = kette.then(fn);
-  kette = p.catch(f => { console.error(f); meldung(f?.name === 'QuotaExceededError' ? 'Nicht gespeichert: Der Speicher ist voll.' : 'Nicht gespeichert. Schließ die App und versuch es noch einmal.', 0); });
+  kette = p.catch(f => { if (leise) return; console.error(f); meldung(f?.name === 'QuotaExceededError' ? 'Nicht gespeichert: Der Speicher ist voll.' : 'Nicht gespeichert. Schließ die App und versuch es noch einmal.', 0); });
   return p;
 }
 export const fertigGeschrieben = () => kette;
-export function sichern(tag) {
-  const stand = structuredClone({ ...tag, geaendert: Date.now() });
-  return anreihen(() => istLeer(stand) ? db.loescheTag(stand.datum) : db.legeTag(stand));
+// Schreibt nur die genannten Felder in den gespeicherten Stand. Ein ganzer Eintrag aus dem Bildschirm
+// kann veraltet sein, etwa wenn im Hintergrund noch ein Foto dazukommt, und würde es überschreiben.
+export function sichern(tag, ...felder) {
+  const neu = structuredClone(Object.fromEntries(felder.map(f => [f, tag[f]])));
+  return anreihen(async () => {
+    const stand = { ...await tagHolen(tag.datum), ...neu, geaendert: Date.now() };
+    await (istLeer(stand) ? db.loescheTag(stand.datum) : db.legeTag(stand));
+  });
 }
 export const zufaellig = liste => liste.length ? liste[Math.floor(Math.random() * liste.length)] : null;

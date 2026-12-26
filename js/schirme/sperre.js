@@ -1,5 +1,5 @@
 // Einrichtung beim ersten Start und Code-Sperre.
-import { h, blaetterZu } from '../dom.js';
+import { h, blaetterZu, gehaltene } from '../dom.js';
 import { huegel, wolke, sonne } from '../bilder.js';
 import { neuerSchluessel, codePruefwert, codeStimmt, pur } from '../krypto.js';
 import { schluesselKarte, ladenDialog, dateiWaehlen } from './meins.js';
@@ -10,7 +10,7 @@ function zeige(...inhalt) {
   const b = buehne(); b.hidden = false; document.querySelector('#app').inert = true;
   b.replaceChildren(wolke('-24px', '14%', 116, .9), wolke('75%', '11%', 112, .8), huegel(), ...inhalt);
 }
-function weg() { buehne().hidden = true; buehne().replaceChildren(); document.querySelector('#app').inert = false; }
+function weg() { buehne().hidden = true; buehne().replaceChildren(); document.querySelector('#app').inert = false; gehaltene().forEach(x => { x.hidden = false; }); }
 const kopf = (t, s) => h('header.sperrkopf', null, h('h1', null, t), h('p', { 'aria-live': 'polite' }, s));
 
 // Zahlenfeld. fertig(code) liefert bei Ablehnung den neuen Hinweistext zurück, sonst nichts.
@@ -89,6 +89,7 @@ let sperrt = false;
 export const istGesperrt = () => sperrt;
 export function sperren() {
   sperrt = true; blaetterZu();
+  gehaltene().forEach(x => { x.hidden = true; }); // läuft gerade eine Wiederherstellung, geht sie hinter der Sperre weiter
   document.activeElement?.blur?.();
   return new Promise(async auf => {
     const oeffnen = async () => { await db.setzeWert('versuche', null); sperrt = false; weg(); auf(); };

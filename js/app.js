@@ -43,6 +43,12 @@ async function start() {
     if (tag !== heute() && !istGesperrt()) { tag = heute(); await sicherungsstand(); if (ort.name !== 'meins') await gehe('heute'); }
     if (!istGesperrt()) await sicherungsHinweis();
   });
+  // Liegt die App um 4 Uhr offen da, zieht sie selbst in den neuen Tag um. Angefangenes bleibt stehen.
+  setInterval(() => {
+    if (tag === heute() || document.hidden || istGesperrt() || document.querySelector('.huelle')) return;
+    if (!['heute', 'keks'].includes(ort.name) || (ort.daten.datum ?? tag) !== tag) return;
+    tag = heute(); gehe(ort.name).then(sicherungsstand);
+  }, 20000);
   addEventListener('pagehide', () => verlassen());
 }
 // Höhe über der Bildschirmtastatur, damit das Textfeld sichtbar bleibt

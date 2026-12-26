@@ -3,12 +3,19 @@
 // Block: Länge (u32) | IV (12) | AES-GCM. Block 0 = Einträge, danach ein Block pro Foto.
 // Nummer und Endmarke jedes Blocks sind mitgesichert, daher fallen fehlende, vertauschte oder abgeschnittene Teile auf.
 import * as db from './db.js';
+import { anreihen } from './tage.js';
 import { datenSchluessel, vonB64, b64, zufall, aufschliessen } from './krypto.js';
 const enc = new TextEncoder(), dec = new TextDecoder();
 const MARKE = enc.encode('JOUMI1\n\0');
 const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n); return b; };
 const lies32 = b => new DataView(b.buffer, b.byteOffset, 4).getUint32(0);
 export class Fehler extends Error { constructor(art, text) { super(text); this.art = art; } }
+
+// Testbereich und Tagebuch nehmen nur ihre eigenen Dateien an. Sonst läge der echte Schlüssel im Testbereich, der keinen Code hat.
+function herkunft(ausTest) {
+  if (ausTest === db.TEST) return;
+  throw new Fehler('herkunft', ausTest ? 'Diese Datei stammt aus dem Testbereich und passt nur dort' : 'Das ist eine echte Sicherung. Lade sie in deinem Tagebuch, nicht im Testbereich');
+}
 
 async function siegel(kopf, nr, letzter) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', kopf)), a = new Uint8Array(37);
@@ -26,7 +33,7 @@ export async function erstellen(fortschritt = () => {}) {
     t.fotos = (t.fotos ?? []).filter(id => da.has(id));
     if (!t.fotos.includes(t.kreis)) t.kreis = t.fotos[0] ?? null;
   }
-  const kopf = enc.encode(JSON.stringify({ v: 1, erstellt: new Date().toISOString(), salz: s.salz, runden: s.runden, paket: s.paket, fotos: ids.length }));
+  const kopf = enc.encode(JSON.stringify({ v: 1, test: db.TEST, erstellt: new Date().toISOString(), salz: s.salz, runden: s.runden, paket: s.paket, fotos: ids.length }));
   const key = await datenSchluessel(vonB64(s.daten));
   const teile = [new Blob([MARKE, u32(kopf.length), kopf])];
   const block = async (klar, nr) => {
@@ -46,8 +53,9 @@ export async function erstellen(fortschritt = () => {}) {
     fortschritt((i + 1) / ids.length);
   }
   const datei = new File(teile, `joumi-${datumHeute()}.joumi`, { type: 'application/octet-stream' });
-  return { datei, tage: tage.length, fotos: ids.length, fehlend: erwartet.length - ids.length };
+  return { datei, tage: tage.length, fotos: ids.length, sprueche: behalten(kekse), fehlend: erwartet.length - ids.length };
 }
+const behalten = kekse => kekse.filter(k => k.behalten).length;
 const datumHeute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 const stueck = async (datei, von, laenge) => {
   if (von + laenge > datei.size) throw new Fehler('defekt', 'Die Datei ist unvollständig');
@@ -60,12 +68,14 @@ export async function kopfLesen(datei) {
   const n = lies32(a.subarray(8));
   if (n > 100000) throw new Fehler('defekt', 'Die Datei ist beschädigt');
   const roh = await stueck(datei, 12, n);
-  try { return { roh, kopf: JSON.parse(dec.decode(roh)), ab: 12 + n }; }
-  catch { throw new Fehler('defekt', 'Die Datei ist beschädigt'); }
+  let kopf; try { kopf = JSON.parse(dec.decode(roh)); } catch { throw new Fehler('defekt', 'Die Datei ist beschädigt'); }
+  if (kopf.test != null) herkunft(kopf.test);
+  return { roh, kopf, ab: 12 + n };
 }
 
-// Die alten Einträge bleiben unberührt, bis jedes Foto geprüft und gespeichert ist.
-export async function laden(datei, geheim, fortschritt = () => {}) {
+// Die alten Einträge bleiben unberührt, bis jedes Foto geprüft und gespeichert ist. Bis dahin lässt sich das Laden mit signal abbrechen.
+export async function laden(datei, geheim, fortschritt = () => {}, signal = null) {
+  const weiter = () => { if (signal?.aborted) throw new Fehler('abbruch', 'Abgebrochen'); };
   const { roh, kopf, ab } = await kopfLesen(datei);
   if (kopf.v !== 1) throw new Fehler('neu', 'Die Sicherung stammt aus einer neueren Version');
   const daten = await aufschliessen(geheim, kopf);
@@ -75,12 +85,18 @@ export async function laden(datei, geheim, fortschritt = () => {}) {
   let pos = ab, inhalt;
   try {
     for (let nr = 0; nr <= kopf.fotos; nr++) {
+      weiter();
       const n = lies32(await stueck(datei, pos, 4)), b = await stueck(datei, pos + 4, 12 + n);
       pos += 16 + n;
       let klar;
       try { klar = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: await siegel(roh, nr, nr === kopf.fotos) }, key, b.subarray(12))); }
       catch { throw new Fehler('defekt', 'Die Datei ist beschädigt'); }
-      if (nr === 0) { inhalt = JSON.parse(dec.decode(klar)); continue; }
+      if (nr === 0) {
+        inhalt = JSON.parse(dec.decode(klar));
+        // Dateien bis Version 0.5 tragen kein Kennzeichen. Testdaten verraten sich dort an ihren Fotos.
+        if (kopf.test == null) herkunft(inhalt.tage.some(t => t.fotos?.some(id => id.startsWith('test-'))));
+        continue;
+      }
       const li = lies32(klar), info = JSON.parse(dec.decode(klar.subarray(4, 4 + li))), m = 4 + li;
       if (!vorher.has(info.id)) {
         await db.legeFoto({ id: info.id, typ: info.typ, daten: klar.slice(m + info.mini).buffer }, { id: info.id, daten: klar.slice(m, m + info.mini).buffer });
@@ -88,14 +104,15 @@ export async function laden(datei, geheim, fortschritt = () => {}) {
       }
       fortschritt(nr / kopf.fotos);
     }
+    weiter();
   } catch (f) {
     for (const id of neu) await db.verwirfFoto(id).catch(() => {});
     throw f;
   }
   const { salz, runden, paket } = kopf;
-  await db.ersetzeAlles({
+  await anreihen(() => db.ersetzeAlles({
     tage: inhalt.tage, kekse: inhalt.kekse,
-    werte: { eigene: inhalt.eigene, letzteSicherung: Date.parse(kopf.erstellt), schluessel: { daten: b64(daten), text: inhalt.schluessel, salz, runden, paket } },
-  });
-  return { tage: inhalt.tage.length, fotos: kopf.fotos };
+    werte: { eigene: inhalt.eigene, letzteSicherung: Date.parse(kopf.erstellt), schluessel: { daten: b64(daten), text: inhalt.schluessel, salz, runden, paket, test: db.TEST } },
+  }), true);
+  return { tage: inhalt.tage.length, fotos: kopf.fotos, sprueche: behalten(inhalt.kekse) };
 }
