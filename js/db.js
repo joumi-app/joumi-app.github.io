@@ -1,29 +1,37 @@
 // Lokaler Speicher (IndexedDB). Nichts davon verlässt das Gerät.
-// tage: Einträge ohne Fotos · fotos: Bilddaten · mini: kleine Vorschaubilder · kekse: geöffnete Sprüche · werte: Einstellungen
+// tage: Einträge ohne Fotos · fotos: Bilddaten · mini: kleine Vorschaubilder · kekse: geöffnete Sprüche · countdowns: laufende und fertige Figuren · werte: Einstellungen
 export const TEST = new URLSearchParams(location.search).has('test');
 const NAME = TEST ? 'joumi-test' : 'joumi';
 let verbindung = null;
 
+// Jede Stufe legt nur neue Speicher an und fasst vorhandene nie an. Eine bestehende Stufe wird nicht mehr geändert.
+const STUFEN = [
+  d => { // 1: Version 0.1
+    d.createObjectStore('tage', { keyPath: 'datum' });
+    d.createObjectStore('fotos', { keyPath: 'id' });
+    d.createObjectStore('mini', { keyPath: 'id' });
+    d.createObjectStore('kekse', { keyPath: 'datum' });
+    d.createObjectStore('werte');
+  },
+  d => { d.createObjectStore('countdowns', { keyPath: 'id' }); }, // 2: Version 0.7
+];
 function oeffnen() {
-  verbindung ??= new Promise((ok, nein) => {
-    const r = indexedDB.open(NAME, 1);
-    r.onupgradeneeded = () => {
-      const d = r.result;
-      d.createObjectStore('tage', { keyPath: 'datum' });
-      d.createObjectStore('fotos', { keyPath: 'id' });
-      d.createObjectStore('mini', { keyPath: 'id' });
-      d.createObjectStore('kekse', { keyPath: 'datum' });
-      d.createObjectStore('werte');
-    };
+  // Hat eine spätere Version die Datenbank schon erweitert, startet Joumi trotzdem und lässt das Neue unberührt.
+  verbindung ??= verbinden(STUFEN.length).catch(f => f?.name === 'VersionError' ? verbinden() : Promise.reject(f)).catch(f => { verbindung = null; throw f; });
+  return verbindung;
+}
+function verbinden(stufe) {
+  return new Promise((ok, nein) => {
+    const r = stufe ? indexedDB.open(NAME, stufe) : indexedDB.open(NAME);
+    r.onupgradeneeded = e => { for (const anlegen of STUFEN.slice(e.oldVersion)) anlegen(r.result); };
     r.onsuccess = () => {
       const d = r.result;
       d.onclose = () => { verbindung = null; };
       d.onversionchange = () => { d.close(); verbindung = null; };
       ok(d);
     };
-    r.onerror = () => { verbindung = null; nein(r.error); };
+    r.onerror = () => nein(r.error);
   });
-  return verbindung;
 }
 
 // Führt fn in einer Transaktion aus und meldet erst Erfolg, wenn sie abgeschlossen ist.
@@ -56,6 +64,9 @@ export const loescheTag = datum => tx(['tage'], 'readwrite', t => { t.objectStor
 export const loescheKeks = datum => tx(['kekse'], 'readwrite', t => { t.objectStore('kekse').delete(datum); });
 export const legeKeks = k => tx(['kekse'], 'readwrite', t => { t.objectStore('kekse').put(k); });
 
+export const legeCountdown = c => tx(['countdowns'], 'readwrite', t => { t.objectStore('countdowns').put(c); });
+export const loescheCountdown = id => tx(['countdowns'], 'readwrite', t => { t.objectStore('countdowns').delete(id); });
+
 // Foto und Eintrag gehören zusammen und werden deshalb gemeinsam geschrieben.
 export const legeFoto = (foto, mini, tag) => tx(['fotos', 'mini', 'tage'], 'readwrite', t => {
   t.objectStore('fotos').put(foto); t.objectStore('mini').put(mini);
@@ -77,23 +88,22 @@ async function fotosLoeschen(ids, fortschritt = () => {}) {
   }
 }
 
+const EINTRAEGE = ['tage', 'kekse', 'countdowns']; // alles außer Fotos und Einstellungen, steht so auch in der Sicherung
 // Letzter Schritt beim Laden einer Sicherung: erst hier wird Altes ersetzt, die Einträge in einem Zug.
-export async function ersetzeAlles({ tage, kekse, werte }) {
-  await tx(['tage', 'kekse', 'werte'], 'readwrite', t => {
-    t.objectStore('tage').clear(); t.objectStore('kekse').clear();
-    for (const x of tage) t.objectStore('tage').put(x);
-    for (const x of kekse) t.objectStore('kekse').put(x);
+export async function ersetzeAlles({ werte, ...neu }) {
+  await tx([...EINTRAEGE, 'werte'], 'readwrite', t => {
+    for (const l of EINTRAEGE) { t.objectStore(l).clear(); for (const x of neu[l]) t.objectStore(l).put(x); }
     for (const [k, v] of Object.entries(werte)) t.objectStore('werte').put(v, k);
   });
   // Übrig gebliebene Fotos belegen nur Platz. Klappt das Aufräumen nicht, holt es das nächste Laden nach.
-  const behalten = new Set(tage.flatMap(t => t.fotos ?? []));
+  const behalten = new Set(neu.tage.flatMap(t => t.fotos ?? []));
   try { await fotosLoeschen((await alleIds('fotos')).filter(id => !behalten.has(id))); } catch (f) { console.warn(f); }
 }
 // Nur für den Testbereich. Der Schlüssel bleibt, damit sich die Testsicherung danach laden lässt.
 export async function leeren(fortschritt) {
   if (!TEST) throw new Error('Nur im Testbereich erlaubt');
-  await tx(['tage', 'kekse', 'werte'], 'readwrite', t => {
-    t.objectStore('tage').clear(); t.objectStore('kekse').clear();
+  await tx([...EINTRAEGE, 'werte'], 'readwrite', t => {
+    for (const l of EINTRAEGE) t.objectStore(l).clear();
     t.objectStore('werte').delete('eigene'); t.objectStore('werte').delete('letzteSicherung');
   });
   await fotosLoeschen(await alleIds('fotos'), fortschritt);

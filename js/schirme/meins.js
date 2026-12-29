@@ -10,11 +10,11 @@ import { VERSION } from '../version.js';
 import * as db from '../db.js';
 
 export async function sicherungsstand() {
-  const [letzte, tage, kekse] = await Promise.all([db.wert('letzteSicherung'), db.alleIds('tage'), db.alle('kekse')]);
-  const sprueche = kekse.filter(k => k.behalten).map(k => k.datum), eigenes = [...tage, ...sprueche];
+  const [letzte, tage, kekse, countdowns] = await Promise.all([db.wert('letzteSicherung'), db.alleIds('tage'), db.alle('kekse'), db.alle('countdowns')]);
+  const sprueche = kekse.filter(k => k.behalten).map(k => k.datum), eigenes = [...tage, ...sprueche, ...countdowns.map(c => c.von)]; // je der Tag, an dem etwas dazukam
   const alter = letzte ? tageSeit(letzte) : null;
   ort.sicherungFaellig = eigenes.length > 0 && (alter == null || alter >= 7);
-  return { letzte, alter, tage: tage.length, sprueche: sprueche.length, voll: eigenes.length > 0, aelter: eigenes.some(d => d < heute()) };
+  return { letzte, alter, tage: tage.length, sprueche: sprueche.length, countdowns: countdowns.length, voll: eigenes.length > 0, aelter: eigenes.some(d => d < heute()) };
 }
 // Kommt beim Öffnen von selbst, sobald eine Sicherung fällig ist, höchstens einmal am Tag.
 // Ohne jede Sicherung erst ab dem zweiten Tag, damit er nicht in den ersten Eintrag platzt.
@@ -26,12 +26,12 @@ export async function sicherungsHinweis() {
   hinweisZeigen(alter, tage);
 }
 const hinweisZeigen = (alter, tage) => blatt('Zeit für deine Sicherung', zu => [
-  h('p', null, alter == null ? `${tage > 1 ? `Deine ${tage} Tage liegen` : tage ? 'Dein Eintrag liegt' : 'Was du behalten hast, liegt'} bisher nur auf diesem Handy. Geht es verloren, ist alles weg.`
+  h('p', null, alter == null ? `${tage > 1 ? `Deine ${tage} Tage liegen` : tage ? 'Dein Eintrag liegt' : 'Was in deiner Sammlung ist, liegt'} bisher nur auf diesem Handy. Geht es verloren, ist alles weg.`
     : `Die letzte ist ${alter} Tage alt. Was seitdem dazukam, liegt nur auf diesem Handy.`),
   h('button.haupt', { onclick: () => { zu(); sichernDialog(); } }, 'Jetzt sichern'),
   h('button.neben.breit', { onclick: zu }, 'Morgen erinnern')]);
 const zahl = (n, eins, viele) => `${n.toLocaleString('de-DE')} ${n === 1 ? eins : viele}`;
-const menge = ({ tage, fotos, sprueche }) => [zahl(tage, 'Tag', 'Tage'), zahl(fotos, 'Foto', 'Fotos'), sprueche && zahl(sprueche, 'Spruch', 'Sprüche')].filter(Boolean).join(', ');
+const menge = ({ tage, fotos, sprueche, countdowns }) => [zahl(tage, 'Tag', 'Tage'), zahl(fotos, 'Foto', 'Fotos'), sprueche && zahl(sprueche, 'Spruch', 'Sprüche'), countdowns && zahl(countdowns, 'Countdown', 'Countdowns')].filter(Boolean).join(', ');
 const vorTagen = n => n <= 0 ? 'von heute' : n === 1 ? 'von gestern' : `${n} Tage alt`;
 export const schluesselKarte = text => h('div.schluesselkarte', null, ...text.split('-').map(x => h('span', null, x)));
 const balken = () => { const b = h('progress', { max: 1, wert: 0 }), t = h('p.klein', { role: 'status' }, 'Geht los …'); return { el: [b, t], setze: a => { b.value = a; t.textContent = `${Math.round(a * 100)} Prozent`; } }; };
@@ -70,12 +70,12 @@ export function dateiWaehlen(dann) {
 }
 export async function ladenDialog(datei, dann) {
   let kopf; try { ({ kopf } = await kopfLesen(datei)); } catch (f) { return meldung(f.message, 6000); }
-  const { tage, sprueche, voll } = await sicherungsstand(), fotos = (await db.alleIds('fotos')).length, vom = new Date(kopf.erstellt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  const { tage, sprueche, countdowns, voll } = await sicherungsstand(), fotos = (await db.alleIds('fotos')).length, vom = new Date(kopf.erstellt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
   blatt('Sicherung laden', (zu, halten) => {
     const feld = h('input.feld', { autocapitalize: 'characters', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: 'XXXX-XXXX-XXXX-XXXX', 'aria-label': 'Wiederherstellungsschlüssel' }), fehler = h('p.fehler', { role: 'status' }), box = h('form.stapel');
     const knopf = h('button.haupt', { type: 'submit' }, voll ? 'Ersetzen und laden' : 'Laden');
     box.append(h('p', null, `Vom ${vom}. Gib den Wiederherstellungsschlüssel ein, der zu dieser Datei gehört.`),
-      voll ? h('p.warnung', null, `Auf diesem Gerät: ${menge({ tage, fotos, sprueche })}. Das alles wird durch den Inhalt der Datei ersetzt.`) : '', feld, fehler, knopf);
+      voll ? h('p.warnung', null, `Auf diesem Gerät: ${menge({ tage, fotos, sprueche, countdowns })}. Das alles wird durch den Inhalt der Datei ersetzt.`) : '', feld, fehler, knopf);
     box.addEventListener('submit', async e => {
       e.preventDefault(); feld.blur(); fehler.textContent = '';
       // Solange geladen wird, bleibt das Blatt offen. Sonst ließe sich nebenbei etwas eintragen, das am Ende überschrieben wird.
@@ -124,7 +124,7 @@ melde('meins', async () => {
   return h('main.schirm.meins', null, wolke('76%', '6%', 100, .8),
     h('header.kopf', null, h('h1', null, 'Bleibt auf', h('br'), 'deinem Handy'), h('p', null, 'Kein Konto, kein Server. Geht das Handy verloren, hilft nur eine Sicherung.')),
     h(`section.karte.sicherung${faellig ? '.faellig' : ''}`, null, h('h2', null, faellig ? 'Zeit für deine Sicherung' : voll ? 'Deine Sicherung ist frisch' : 'Noch nichts zu sichern'),
-      h('p', null, !voll ? 'Nach dem ersten Eintrag oder behaltenen Spruch kannst du hier sichern.' : alter == null ? 'Es gibt noch keine. In der Datei stecken auch alle Fotos, sie ist verschlüsselt.' : `Die letzte ist ${vorTagen(alter)}. In der Datei stecken auch alle Fotos, sie ist verschlüsselt.`),
+      h('p', null, !voll ? 'Nach dem ersten Eintrag, Spruch oder Countdown kannst du hier sichern.' : alter == null ? 'Es gibt noch keine. In der Datei stecken auch alle Fotos, sie ist verschlüsselt.' : `Die letzte ist ${vorTagen(alter)}. In der Datei stecken auch alle Fotos, sie ist verschlüsselt.`),
       h('button.dunkel', { disabled: !voll, onclick: sichernDialog }, 'Jetzt sichern')),
     h('section.karte.zeilen', null,
       zeile('Wiederherstellungsschlüssel', 'Falls du den Code vergisst', 'schluessel', schluesselZeigen),
@@ -165,7 +165,7 @@ async function testbereich() {
         await db.leeren((n, von) => sagen(`${n.toLocaleString('de-DE')} von ${von.toLocaleString('de-DE')} Testfotos gelöscht …`));
       })),
       knopf('4. Sicherung wieder laden', () => dateiWaehlen(d => ladenDialog(d, async n => { await gehe('meins'); meldung(`Geladen: ${menge(n)}.`, 6000); }))),
-      knopf('5. Sicherungshinweis ansehen', () => hinweisZeigen(7, tage)),
+      knopf('5. Sicherungshinweis ansehen', () => hinweisZeigen(7, tage)), knopf('6. Testkeks öffnen', () => gehe('keks')),
       h('p.klein', null, 'Schlüssel für diesen Testbereich:'), schluesselKarte((await db.wert('schluessel')).text)),
     knopf('Testbereich verlassen', testVerlassen, 'haupt'), h('p.klein.mitte', null, `Version ${VERSION}`));
 }
@@ -183,6 +183,9 @@ async function testjahr(sagen) {
     let gross; for (const q of [.8, .65, .5, .35, .2]) { gross = await roh(c, q); if (gross.byteLength < 330000) break; }
     vorrat.push([gross, await roh(m, .75)]);
   }
+  // Countdowns in verschiedenen Stadien: drei laufen, zwei sind fertig. Feste Kennungen, damit nochmaliges Anlegen nichts verdoppelt.
+  for (const [i, [figur, von, bis]] of [['falter', -20, 22], ['tulpen', -40, 9], ['glocken', -5, 60], ['dahlie', -60, -8], ['falter', -90, -30]].entries())
+    await db.legeCountdown({ id: `test-${i}`, name: `Test ${i + 1}`, figur, von: versetzt(heute(), von), bis: versetzt(heute(), bis), erstellt: i });
   for (let t = 0; t < 365; t++) {
     const tag = { ...leer(versetzt(heute(), -t)), stimmung: t % 5, sport: t % 6, lesen: (t + 2) % 6, lernen: (t + 4) % 6, text: `Testeintrag ${t + 1}` };
     for (let f = 0; f < 3; f++) {

@@ -3,6 +3,7 @@ import { h, ic, blaetterZu, meldung } from './dom.js';
 import { TEST } from './db.js';
 import { fertigGeschrieben } from './tage.js';
 const schirme = {};
+// reiter ist der Name in der unteren Leiste. Ohne ihn füllt der Bildschirm alles aus, dann mit der Klasse "voll".
 export const melde = (name, bauen, reiter) => { schirme[name] = { bauen, reiter }; };
 export const ort = { name: null, daten: {}, sicherungFaellig: false };
 let lauf = 0, vorWechsel = null;
@@ -15,6 +16,7 @@ export async function gehe(name, daten) {
   catch (f) { console.error(f); meldung('Das hat gerade nicht geklappt. Wisch Joumi weg und öffne die App neu. Deine Einträge bleiben erhalten.', 0); }
 }
 async function wechseln(name, daten = {}) {
+  document.querySelector('.meldung[data-bleibt=false]')?.remove(); // sie gehört zum alten Bildschirm und würde hier Knöpfe verdecken
   const meiner = ++lauf;
   await verlassen();
   await fertigGeschrieben(); // der neue Bildschirm soll immer den letzten Stand lesen
@@ -42,6 +44,6 @@ function leiste(aktiv) {
   const knopf = (k, name, ziel) => h('button', { 'aria-current': k === aktiv ? 'page' : null, onclick: () => gehe(ziel) }, ic(k, 21), name,
     k === 'meins' && ort.sicherungFaellig && h('i.punkt', { 'aria-label': 'Sicherung fällig' }));
   // Im Testbereich gibt es kein "Heute", damit ihn niemand mit dem echten Tagebuch verwechselt.
-  if (TEST) return h('nav.leiste.im-test', { 'aria-label': 'Testbereich' }, h('button', { onclick: testVerlassen }, ic('links', 21), 'Verlassen'), knopf('jahr', 'Rückblick', 'monat'), knopf('keks', 'Testkeks', 'keks'), knopf('meins', 'Testbereich', 'meins'));
-  return h('nav.leiste', { 'aria-label': 'Hauptmenü' }, knopf('heute', 'Heute', 'heute'), knopf('jahr', 'Rückblick', 'monat'), knopf('keks', 'Keks', 'keks'), knopf('meins', 'Meins', 'meins'));
+  if (TEST) return h('nav.leiste.im-test', { 'aria-label': 'Testbereich' }, h('button', { onclick: testVerlassen }, ic('links', 21), 'Verlassen'), knopf('jahr', 'Rückblick', 'monat'), knopf('sammlung', 'Sammlung', 'sammlung'), knopf('meins', 'Testbereich', 'meins'));
+  return h('nav.leiste', { 'aria-label': 'Hauptmenü' }, knopf('heute', 'Heute', 'heute'), knopf('jahr', 'Rückblick', 'monat'), knopf('sammlung', 'Sammlung', 'sammlung'), knopf('meins', 'Meins', 'meins'));
 }

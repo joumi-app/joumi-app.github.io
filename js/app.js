@@ -10,6 +10,7 @@ import { einrichten, sperren, istGesperrt } from './schirme/sperre.js';
 import { picker } from './schirme/eintrag.js';
 import './schirme/rueckblick.js';
 import './schirme/keks.js';
+import './schirme/sammlung.js';
 
 const wurzel = document.documentElement;
 const istIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -46,8 +47,8 @@ async function start() {
   // Liegt die App um 4 Uhr offen da, zieht sie selbst in den neuen Tag um. Angefangenes bleibt stehen.
   setInterval(() => {
     if (tag === heute() || document.hidden || istGesperrt() || document.querySelector('.huelle')) return;
-    if (!['heute', 'keks'].includes(ort.name) || (ort.daten.datum ?? tag) !== tag) return;
-    tag = heute(); gehe(ort.name).then(sicherungsstand);
+    if (!['heute', 'keks', 'sammlung', 'countdown'].includes(ort.name) || (ort.daten.datum ?? tag) !== tag) return;
+    tag = heute(); gehe(ort.name, { ...ort.daten, datum: undefined, frisch: undefined }).then(sicherungsstand);
   }, 20000);
   addEventListener('pagehide', () => verlassen());
 }

@@ -7,7 +7,7 @@ import { app, leerRaeumen } from './hilfe.mjs';
 const { db, sicherung } = await app('?test');
 const KEY = 'ABCD-EFGH-JKLM-NPQR', beispiel = n => openAsBlob(new URL(`daten/${n}.joumi`, import.meta.url));
 beforeEach(leerRaeumen);
-for (const v of ['0.5', '0.6']) {
+for (const v of ['0.5', '0.6', '0.7']) {
   test(`echte Sicherung aus Version ${v} wird abgelehnt`, async () => {
     await assert.rejects(sicherung.laden(await beispiel(`tagebuch-${v}`), KEY), { art: 'herkunft' });
     assert.equal(await db.wert('schluessel'), undefined); assert.equal((await db.alleIds('tage')).length + (await db.alleIds('fotos')).length, 0);

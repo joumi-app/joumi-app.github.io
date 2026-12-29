@@ -1,6 +1,6 @@
 # Joumi: Meilensteine
 
-Stand: 26.12.2026, Version 0.6 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
+Stand: 29.12.2026, Version 0.7 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
 
 **Fest** heißt: so gewünscht oder entschieden. **Vorschlag** heißt: noch nicht bestätigt. Alle Termine sind Vorschläge.
 
@@ -9,8 +9,8 @@ Stand: 26.12.2026, Version 0.6 · Was die App heute kann, steht in der [Dokument
 | Meilenstein | Inhalt | Termin | Weiter, wenn … |
 |---|---|---|---|
 | 1 Testtage | benutzen, Fehler beheben, Hinweis zur Sicherung | 1. bis 14. Januar | an 10 von 14 Tagen benutzt |
-| 2 Countdown | wachsende Figuren, Sammlung, mehr Sprüche | Anfang Februar | der erste kurze Countdown fertig ist und die Figur gefällt |
-| 3 Sammlungen | Bücherregal, Zukunftsbriefe, eigene Übersichten | März | – |
+| 2 Countdown und Sammlung | wachsende Figuren, Sammlung, Keks-Knopf | gebaut mit Version 0.7 | die Prüfung auf dem iPhone bestanden ist |
+| 3 Bücherregal, Briefe, Übersichten | Bücherregal zuerst (Version 0.8), danach Zukunftsbriefe und eigene Übersichten | Regal direkt nach 0.7, Rest März | – |
 | Farben | weitere Farbschemata | jederzeit möglich | – |
 
 **Stoppregel (Vorschlag):** Wird die App in den Testtagen an weniger als 5 von 14 Tagen benutzt, kommt nichts Neues dazu, bis der Grund klar ist. Bei 5 bis 9 Tagen wird zuerst das Vorhandene verbessert.
@@ -21,7 +21,8 @@ Stand: 26.12.2026, Version 0.6 · Was die App heute kann, steht in der [Dokument
 
 - [x] Keks-Animation auf dem iPhone geprüft
 - [ ] Eintrag nach Mitternacht auf dem iPhone prüfen
-- [ ] Version 0.6 auf dem iPhone prüfen: Fotos hinzufügen, Sicherung laden und abbrechen, Hinweis zur Sicherung im Testbereich
+- [x] Version 0.6 auf dem iPhone geprüft: Fotos und Stimmung
+- [ ] Noch auf dem iPhone prüfen: Sicherung laden und abbrechen, Hinweis zur Sicherung im Testbereich
 - [ ] Wiederherstellungsschlüssel liegt auf Papier an einem festen Ort
 - [ ] Erste Sicherung liegt außerhalb des Handys, zum Beispiel in iCloud Drive
 
@@ -34,47 +35,54 @@ Stand: 26.12.2026, Version 0.6 · Was die App heute kann, steht in der [Dokument
 
 **Nach 14 Tagen beantworten:** Was hat genervt? Was wurde nie benutzt? Was hat gefehlt?
 
-## Meilenstein 2: Countdown
+## Meilenstein 2: Countdown und Sammlung
 
-**Zuerst die Grundlage**
+Fertig gebaut mit Version 0.7, die Prüfung auf dem iPhone steht aus.
 
-- [ ] Datenbank erweitern, ohne dass Einträge verloren gehen
-- [ ] Sicherung um neue Inhalte erweitern, alte Sicherungen laden weiterhin
-- [ ] Prüfung auf dem iPhone wiederholen
+**Grundlage**
 
-Ohne diesen Schritt würden Countdowns, Bücher und Briefe in der Sicherung fehlen.
+- [x] Datenbank erweitert, ohne dass Einträge verloren gehen
+- [x] Sicherung um Countdowns erweitert, alte Sicherungen laden weiterhin
+- [ ] Prüfung auf dem iPhone wiederholen (Neustart im Flugmodus, Sicherung laden)
 
-**Countdown**
+**Countdown (fest)**
 
-- [ ] Ereignis mit Anfangs- und Enddatum, zum Beispiel Ferien, Geburtstag oder Halloween (fest)
-- [ ] Figur wächst mit jedem vergangenen Tag, auch ohne Eintrag (fest)
-- [ ] Tier, Pflanze, Sternbild oder Gegenstand, kein Mensch (fest)
-- [ ] Fertige Figuren kommen in eine Sammlung (fest)
-- [ ] Bis zu drei Countdowns gleichzeitig (fest)
-- [ ] Drei Figuren zum Start, gezeichnet aus Punkten und Linien wie Sternbilder (Vorschlag)
-- [ ] Neue Teile warten, bis man die Figur antippt (Vorschlag)
+- [x] Name, Enddatum und Figur, Start am selben Tag
+- [x] Figur wächst mit jedem vergangenen Tag, auch ohne Eintrag
+- [x] Pflanzen und Tiere statt Sternbilder, mehrfarbig und etwas räumlich
+- [x] Vier Figuren zum Start: Schmetterling, Tulpe, Dahlie, Glockenblume
+- [x] Bis zu drei Countdowns gleichzeitig, auf „Heute“ nur der nächste
+- [x] Am Zieltag ist die Figur fertig, ab dem Tag danach liegt sie in der Sammlung
+- [x] Figur im Vollbild
 
-**Glückskeks**
+**Sammlung und Glückskeks (fest)**
 
+- [x] „Sammlung“ ersetzt „Keks“ in der unteren Leiste
+- [x] Keks als runder Knopf neben „Weiter“, nur auf „Heute“, mit der bisherigen Animation
+- [x] Behalten oder nicht entscheidet sich beim Erscheinen des Spruchs
+- [x] Platzhalter für kommende Funktionen
 - [ ] Von 60 auf 365 Sprüche erweitern (Vorschlag). Bei täglichem Öffnen ab dem 1. Januar beginnen die Wiederholungen am 2. März.
-- [ ] Behaltene Sprüche als Pinnwand statt als Liste (Vorschlag)
+- [ ] Weitere Figuren (Vorschlag)
 
-**Gewünscht, Umfang noch offen**
+**Gewünscht, kommt in diesem Ausbau noch nicht (fest), Umfang offen**
 
 - [ ] **To-do-Liste.** Vorschlag: „Morgen wichtig“ mit höchstens drei Punkten, abends aufschreiben, am nächsten Abend abhaken. Ohne Uhrzeiten, Prioritäten und Erinnerungen.
 - [ ] **Kalender.** Vorschlag: Merktage im Monatsblatt, nur Name und Datum. Daraus lässt sich ein Countdown starten. Termine mit Uhrzeit bleiben im iPhone-Kalender.
 
-Beides kommt nur in diesen Meilenstein, wenn der Umfang bis Mitte Januar geklärt ist. Sonst rückt es nach hinten, damit der Countdown nicht wartet.
+## Meilenstein 3: Bücherregal, Briefe, Übersichten
 
-## Meilenstein 3: Sammlungen
+**Bücherregal (fest), geplant als Version 0.8**
 
-**Bücherregal**
-
-- [ ] Nur ausgelesene Bücher, getrennt vom täglichen Lesetracker (fest)
-- [ ] „Total“ zählt die Bücher (fest)
-- [ ] Buchdeckel mit Titel und Farbe (fest)
-- [ ] Aufgeschlagenes Buch mit Sternen, drei Worten und Zitat (aus den Skizzen, vor dem Bau bestätigen)
-- [ ] Eigenes Foto als Buchdeckel, freiwillig (Vorschlag)
+- [ ] Nur ausgelesene Bücher, getrennt vom täglichen Lesetracker
+- [ ] In der Sammlung eine kleine Ansicht, Antippen öffnet eine Regalwand im Vollbild, die sich seitlich verschieben lässt
+- [ ] Dunkleres Holz, ungleich große Fächer, in manchen liegen Bücher gestapelt
+- [ ] Buchrücken mit Titel, sechs Genres mit eigener Farbe: Romance, Fantasy, Romantasy, Thriller/Krimi, Schulbuch, Andere
+- [ ] Buchreihen stehen nebeneinander und tragen ein verschnörkeltes Zeichen
+- [ ] Umsortieren: Buch halten, ziehen, loslassen, auch eine ganze Reihe auf einmal
+- [ ] Antippen schlägt das Buch auf: fünf Sterne, angefangen, beendet, ein Zitat
+- [ ] Titel, Reihe und Genre später änderbar, Löschen mit Rückfrage
+- [ ] Sind alle Fächer voll, kommt rechts ein Regalteil dazu
+- [ ] Bücher in Datenbank und Sicherung
 
 **Zukunftsbriefe**
 
@@ -92,13 +100,12 @@ Der Brief erscheint beim nächsten Öffnen der App. Eine Nachricht am Stichtag g
 
 - [ ] Weitere Farbschemata auswählen und einbauen (fest). Die Auswahl wird gesondert erarbeitet. Die Technik ist fertig und hängt von keinem Meilenstein ab.
 
-## Vor jedem Meilenstein klären
+## Noch zu klären
 
 | Frage | Spätestens |
 |---|---|
-| Kalender: wichtige Tage im Blick haben, zurückblicken oder Termine verwalten? | Mitte Januar |
-| To-do-Liste: reichen drei Punkte für morgen? | Mitte Januar |
-| Welche drei Figuren zuerst? | Mitte Januar |
+| Kalender: wichtige Tage im Blick haben, zurückblicken oder Termine verwalten? | vor dem Bau |
+| To-do-Liste: reichen drei Punkte für morgen? | vor dem Bau |
 | Gefallen Ballons für die Briefe? | Ende Februar |
 
 ## Bewusst nicht geplant

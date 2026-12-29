@@ -8,14 +8,15 @@ import { openAsBlob } from 'node:fs';
 import { app, leerRaeumen, bildDaten } from './hilfe.mjs';
 const { db, tage, foto, sicherung, krypto } = await app();
 const D = '2027-01-05', KEY = 'ABCD-EFGH-JKLM-NPQR', beispiel = n => openAsBlob(new URL(`daten/${n}.joumi`, import.meta.url));
+const CD = { id: 'c1', name: 'Ferien äöü', figur: 'dahlie', von: D, bis: '2027-02-01', erstellt: 1 };
 const neu = await krypto.neuerSchluessel();
 const hol = () => db.holen('tage', D);
-const lage = async () => JSON.stringify([await db.alle('tage'), await db.alleIds('fotos'), await db.alleIds('mini'), await db.alle('kekse'), await db.wert('schluessel'), await db.wert('eigene')]);
+const lage = async () => JSON.stringify([await db.alle('tage'), await db.alleIds('fotos'), await db.alleIds('mini'), await db.alle('kekse'), await db.alle('countdowns'), await db.wert('schluessel'), await db.wert('eigene')]);
 beforeEach(async () => { await tage.fertigGeschrieben(); leerRaeumen(); await db.setzeWert('schluessel', neu); });
 async function fuellen() {
   await tage.sichern({ ...tage.leer(D), stimmung: 2, text: 'Hallo äöü' }, 'stimmung', 'text');
   for (const n of [1, 2]) await foto.ablegen(D, bildDaten(n));
-  await db.setzeWert('eigene', ['Kino']); await db.legeKeks({ datum: D, text: 'Spruch', behalten: true });
+  await db.setzeWert('eigene', ['Kino']); await db.legeKeks({ datum: D, text: 'Spruch', behalten: true }); await db.legeCountdown(CD);
 }
 
 test('ein spät fertiges Foto überschreibt keine neuere Stimmung', async () => {
@@ -42,11 +43,11 @@ test('das letzte Foto zu entfernen löscht einen sonst leeren Tag', async () => 
 test('sichern und laden stellt alles wieder her', async () => {
   await fuellen();
   const vorher = await lage(), { datei, ...n } = await sicherung.erstellen();
-  assert.deepEqual(n, { tage: 1, fotos: 2, sprueche: 1, fehlend: 0 });
+  assert.deepEqual(n, { tage: 1, fotos: 2, sprueche: 1, countdowns: 1, fehlend: 0 });
   leerRaeumen();
-  assert.deepEqual(await sicherung.laden(datei, neu.text.toLowerCase()), { tage: 1, fotos: 2, sprueche: 1 });
+  assert.deepEqual(await sicherung.laden(datei, neu.text.toLowerCase()), { tage: 1, fotos: 2, sprueche: 1, countdowns: 1 });
   const [t] = await db.alle('tage'), [vt, , , vk] = JSON.parse(vorher);
-  assert.deepEqual(t, vt[0]); assert.deepEqual(await db.alle('kekse'), vk);
+  assert.deepEqual(t, vt[0]); assert.deepEqual(await db.alle('kekse'), vk); assert.deepEqual(await db.alle('countdowns'), [CD]);
   assert.deepEqual(new Uint8Array((await db.holen('fotos', t.fotos[1])).daten), new Uint8Array(500).fill(2));
 });
 test('nur behaltene Sprüche lassen sich auch sichern', async () => {
@@ -62,13 +63,19 @@ test('Abbrechen, falscher Schlüssel und kaputte Dateien ersetzen nichts', async
   await assert.rejects(sicherung.laden(datei, KEY), { art: 'schluessel' }); assert.equal(await lage(), vorher);
   await assert.rejects(sicherung.laden(datei.slice(0, datei.size - 100), neu.text), { art: 'defekt' }); assert.equal(await lage(), vorher);
 });
-for (const v of ['0.5', '0.6']) test(`Sicherung aus Version ${v} lädt weiterhin`, async () => {
-  assert.deepEqual(await sicherung.laden(await beispiel(`tagebuch-${v}`), KEY), { tage: 1, fotos: 1, sprueche: 1 });
+for (const [v, countdowns] of [['0.5', 0], ['0.6', 0], ['0.7', 2]]) test(`Sicherung aus Version ${v} lädt weiterhin`, async () => {
+  assert.deepEqual(await sicherung.laden(await beispiel(`tagebuch-${v}`), KEY), { tage: 1, fotos: 1, sprueche: 1, countdowns });
+  assert.equal((await db.alle('countdowns')).length, countdowns);
   const [t] = await db.alle('tage'); assert.equal(t.text, 'Beispieltext'); assert.ok(await db.holen('fotos', t.fotos[0])); assert.equal((await db.wert('schluessel')).text, KEY);
 });
-for (const v of ['0.5', '0.6']) test(`Testsicherung aus Version ${v} wird im Tagebuch abgelehnt`, async () => {
+for (const v of ['0.5', '0.6', '0.7']) test(`Testsicherung aus Version ${v} wird im Tagebuch abgelehnt`, async () => {
   await fuellen(); const vorher = await lage();
   await assert.rejects(sicherung.laden(await beispiel(`testbereich-${v}`), KEY), { art: 'herkunft' }); assert.equal(await lage(), vorher);
+});
+test('eine Sicherung aus einer neueren Version wird abgelehnt und ersetzt nichts', async () => {
+  await fuellen(); const vorher = await lage(), alt = new Uint8Array(await (await sicherung.erstellen()).datei.arrayBuffer());
+  const stelle = new TextDecoder('latin1').decode(alt.subarray(0, 40)).indexOf('"v":') + 4; alt[stelle] = '9'.charCodeAt(0);
+  await assert.rejects(sicherung.laden(new Blob([alt]), neu.text), { art: 'neu' }); assert.equal(await lage(), vorher);
 });
 test('der Tag wechselt um 4 Uhr, auch an Silvester und bei der Zeitumstellung', () => {
   for (const [zeit, soll] of [['2027-01-01T03:59', '2026-12-31'], ['2027-01-01T04:00', '2027-01-01'], ['2027-03-28T04:00', '2027-03-28'], ['2027-10-31T03:59', '2027-10-30'], ['2027-10-31T04:00', '2027-10-31']]) {

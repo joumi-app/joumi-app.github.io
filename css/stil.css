@@ -64,6 +64,11 @@ small { font-size: 14px; color: var(--sec); }
 .stimmungen button { height: 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; padding-top: 4px; }
 .stimmungen i { width: 40px; height: 40px; border-radius: 50%; }
 .stimmungen [aria-pressed=true] { font-weight: 600; } .stimmungen [aria-pressed=true] i { box-shadow: 0 0 0 3px var(--base), 0 0 0 5px var(--ink); }
+/* Countdown auf dem linken Hügel, Keks neben "Weiter" */
+.waechst { position: absolute; left: 8px; bottom: 34px; width: 82px; display: flex; flex-direction: column; align-items: center; } .waechst .figur { width: 78px; height: 117px; }
+.waechst span { padding: 0 9px; border-radius: 11px; background: var(--karte); font-size: 13px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+.weiter { display: flex; align-items: center; gap: 10px; } .weiter .haupt { flex: 1; width: auto; }
+.keksknopf { flex: none; width: 60px; height: 60px; margin: -5px 0; border-radius: 30px; background: var(--karte); box-shadow: 0 6px 18px rgb(31 69 64 / .22); display: grid; place-items: center; }
 .zeile { height: 34px; padding: 6px 4px 0; font-weight: 500; white-space: nowrap; } .zeile a { font-weight: 600; text-underline-offset: 3px; }
 .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .chip { height: 44px; padding: 0 10px; border-radius: 22px; background: var(--chip); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; min-width: 0; }
@@ -132,6 +137,35 @@ small { font-size: 14px; color: var(--sec); }
 .frisch .zettel { animation: aufrollen .8s .16s both; } .frisch .zettel p { animation: ein .35s .72s both; }
 @keyframes aufrollen { 0% { transform: translateY(150px) scale(.1, .16) rotate(-14deg); opacity: 0; animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 12% { opacity: 1; } 45% { transform: translateY(-26px) scale(.13, .92) rotate(5deg); animation-timing-function: cubic-bezier(.3, 1.5, .5, 1); } 82% { transform: translateY(3px) scale(1.03, .99) rotate(-3deg); } 100% { transform: rotate(-2deg); } }
 .frisch .boden > * { animation: hoch .4s .95s both; } @keyframes hoch { from { transform: translateY(9px); opacity: 0; } }
+
+/* ---------- Sammlung ---------- */
+.figur { display: block; overflow: visible; pointer-events: none; } .figur.blass { opacity: .28; }
+.sammlung > h2, .countdown-neu > h2, .countdown-neu > label { flex: none; font-size: 17px; line-height: 24px; font-weight: 500; } .sammlung > h2 { margin: 14px 20px 6px; } .sammlung > .kopf + h2 { margin-top: 10px; }
+.laufend { margin: 0 16px; padding: 12px 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.laufend button, .figuren button { min-width: 0; display: flex; flex-direction: column; align-items: center; } .laufend .figur, .figuren .figur { width: 62px; height: 93px; }
+.laufend b, .figuren b { max-width: 100%; margin-top: 6px; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+.laufend i { width: 56px; height: 56px; margin: 20px 0 17px; border-radius: 28px; background: var(--chip); display: grid; place-items: center; }
+.leer { margin: 0 16px; padding: 12px 16px 12px 8px; display: flex; align-items: center; gap: 8px; } .leer .figur { flex: none; width: 86px; height: 129px; } .leer > div { flex: 1; min-width: 0; } .leer p { margin-bottom: 12px; font-size: 17px; line-height: 1.35; } .leer .haupt { font-size: 17px; }
+.kachelfeld { flex: none; margin: 0 16px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kachel { height: 158px; padding: 14px 16px; border-radius: 26px; background: var(--karte); display: flex; flex-direction: column; justify-content: space-between; } .kachelbild { width: 100%; height: 86px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; } .kachelbild > svg { flex: none; } .kachelbild .figur { width: 56px; height: 84px; }
+.kachelname { width: 100%; display: flex; align-items: baseline; justify-content: space-between; } .kachelname b { font-size: 17px; font-weight: 500; } .kachelname small { font-size: 15px; }
+.kachel[data-bald=true] { background: color-mix(in srgb, var(--karte) 62%, transparent); } .kachel[data-bald=true] .kachelbild { opacity: .5; } .kachel[data-bald=true] small { font-size: 14px; }
+.zettel-papier { fill: var(--sheet); stroke: var(--road); stroke-width: 1.5; } .zettel-zeile { fill: none; stroke: var(--ring); stroke-width: 2; } .ballon-strich { fill: none; stroke: var(--ink); stroke-width: 1.6; } .ballon-korb { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.6; }
+.figuren { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 4px; } .figuren .figur { width: 78px; height: 117px; }
+
+/* Vollbild ohne untere Leiste */
+.voll { bottom: 0; padding-bottom: max(var(--unten), 12px); }
+.vollkopf { flex: none; position: relative; z-index: 1; height: 50px; padding: 0 12px; display: grid; grid-template-columns: 84px minmax(0, 1fr) 84px; align-items: center; } .vollkopf h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: center; font-size: 20px; line-height: 1.15; font-weight: 500; text-wrap: balance; } .vollkopf .rund { justify-self: end; }
+.weiss { background: var(--karte); } .mit-x { display: flex; align-items: flex-start; justify-content: space-between; } .mit-x .rund { margin: -4px -8px 0 0; }
+.wachsen > .rest { flex: none; position: relative; padding: 14px 20px 0; text-align: center; font-size: 40px; line-height: 1.1; letter-spacing: -.02em; }
+.figurbuehne { position: relative; flex: 1 1 300px; min-height: 200px; max-height: 470px; margin: auto 0 0; } .figurbuehne .figur { width: 100%; height: 100%; }
+.wachsen > .karte { position: relative; margin: 16px 16px 8px; padding: 14px 18px 16px; text-align: center; } .wachsen > .karte b { font-size: 17px; font-weight: 500; } .wachsen progress { display: block; margin: 10px 0 8px; }
+.wiese { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; } .wiese .huegel { bottom: auto; top: 0; } .wiese::after { content: ''; position: absolute; inset: 169px 0 0; background: var(--base); }
+.countdown-neu { padding-left: 16px; padding-right: 16px; } .countdown-neu .vollkopf { margin: 0 -16px; } .countdown-neu > label, .countdown-neu > h2 { margin: 14px 4px 6px; } .countdown-neu .vollkopf + label { margin-top: 8px; } .countdown-neu .feld { flex: none; background: var(--karte); }
+.datumsfeld { flex: none; position: relative; } .datumsfeld input { display: block; min-width: 0; text-align: left; } .datumsfeld input::-webkit-date-and-time-value { text-align: left; } .datumsfeld[data-leer=true] input:not(:focus) { color: transparent; } .datumsfeld[data-leer=true]:not(:focus-within)::after { content: 'Datum wählen'; position: absolute; left: 18px; top: 13px; line-height: 24px; font-size: 17px; color: var(--sec); opacity: .75; pointer-events: none; }
+.figurwahl { flex: 1 1 340px; min-height: 290px; max-height: 372px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.figurwahl button { min-height: 0; padding: 12px 8px 9px; border-radius: 26px; background: var(--karte); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; } .figurwahl .figur { flex: 1; min-height: 0; width: 100%; } .figurwahl [aria-pressed=true] { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.countdown-neu > .klein { flex: none; margin: 10px 0; } .wegwerfen { flex: none; align-self: center; margin-bottom: -8px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Rückblick ---------- */
 .umschalter { width: 148px; height: 44px; border-radius: 22px; background: var(--karte); display: grid; grid-template-columns: 1fr 1fr; } .umschalter button { border-radius: 22px; font-size: 15px; font-weight: 500; } .umschalter [aria-pressed=true] { background: var(--cta); color: var(--cta-text); }
