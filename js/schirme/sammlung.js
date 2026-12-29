@@ -1,17 +1,18 @@
-// Sammlung: laufende Countdowns, fertige Figuren, behaltene Sprüche und Platzhalter für das, was noch kommt.
-import { h, ic, blatt, meldung } from '../dom.js';
+// Sammlung: laufende Countdowns, fertige Figuren, behaltene Sprüche, das Bücherregal im Kleinen und ein Platzhalter für die Briefe.
+import { h, ic, blatt, meldung, vollKopf } from '../dom.js';
 import { melde, gehe } from '../weg.js';
 import { lang, heute } from '../tage.js';
 import { wolke, huegel, zettelBild, regalBild, briefeBild } from '../bilder.js';
 import { FIGUREN, figur } from '../figuren.js';
 import { HOECHSTENS, countdowns, stand, restText, pruefen, anlegen, aendern, loeschen, fruehestens, spaetestens } from '../countdown.js';
+import { buecher } from '../buecher.js';
 import * as db from '../db.js';
 
 const mitJahr = d => `${lang(d)} ${d.slice(0, 4)}`;
 const kurz = d => { const [j, m, t] = d.split('-').map(Number); return `${t}.${m}.${j}`; };
 
 melde('sammlung', async () => {
-  const [{ laufend, fertig }, kekse] = await Promise.all([countdowns(), db.alle('kekse')]);
+  const [{ laufend, fertig }, kekse, regal] = await Promise.all([countdowns(), db.alle('kekse'), buecher()]);
   const sprueche = kekse.filter(k => k.behalten).sort((a, b) => b.datum.localeCompare(a.datum));
   const zeigen = c => gehe('countdown', { id: c.id, zurueck: 'sammlung' }), neu = () => gehe('countdown-neu');
   const lauf = c => { const { rest, t } = stand(c); return h('button', { onclick: () => zeigen(c) }, figur(c.figur, t), h('b', null, c.name), h('small', null, restText(rest))); };
@@ -31,7 +32,7 @@ melde('sammlung', async () => {
     h('div.kachelfeld', null,
       kachel('Figuren', fertig.length, fertig.length ? fertig.slice(0, 2).map(c => figur(c.figur, 1)) : [figur('dahlie', 1, 'blass'), figur('glocken', 1, 'blass')], figurenBlatt),
       kachel('Sprüche', sprueche.length, zettelBild(), spruecheBlatt),
-      kachel('Bücher', 0, regalBild(), () => meldung('Das Bücherregal kommt mit der nächsten Version.'), true),
+      kachel('Bücher', regal.length, regalBild(regal.map(b => b.genre)), () => gehe('regal')),
       kachel('Briefe', 0, briefeBild(), () => meldung('Briefe an dein späteres Ich kommen später dazu.'), true)));
 }, 'sammlung');
 
@@ -49,7 +50,6 @@ melde('countdown', async ({ id, zurueck = 'sammlung' }) => {
       h('progress', { max: gesamt, wert: tag, 'aria-label': 'Vergangene Tage' }),
       h('small', null, fertig ? `Gewachsen in ${gesamt} ${gesamt === 1 ? 'Tag' : 'Tagen'}` : tag ? `Tag ${tag} von ${gesamt}` : 'Heute gestartet, morgen ist schon mehr zu sehen')));
 });
-const vollKopf = (titel, links, raus) => h('header.vollkopf', null, h('span', null, links), h('h1', null, titel), h('button.rund.weiss', { 'aria-label': 'Schließen', onclick: raus }, ic('x', 20)));
 const loeschFrage = (c, dann) => blatt('Countdown löschen?', zu => [h('p', null, `„${c.name}“ verschwindet samt Figur. Zurückholen geht nicht.`),
   h('button.haupt', { onclick: zu }, 'Behalten'), h('button.neben.breit', { onclick: async () => { zu(); await loeschen(c.id); gehe(dann); } }, 'Löschen')]);
 

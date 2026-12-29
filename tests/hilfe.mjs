@@ -40,7 +40,7 @@ export function spaetereVersion(name, v, lagerName) { const d = speicher.get(nam
 export async function app(adresse = '', wurzel = '../') {
   globalThis.location = { search: adresse };
   const lade = f => import(new URL(`${wurzel}js/${f}.js`, import.meta.url));
-  const [db, tage, foto, sicherung, krypto, countdown] = await Promise.all(['db', 'tage', 'foto', 'sicherung', 'krypto', 'countdown'].map(lade));
-  return { db, tage, foto, sicherung, krypto, countdown };
+  const [db, tage, foto, sicherung, krypto, countdown, buecher] = await Promise.all(['db', 'tage', 'foto', 'sicherung', 'krypto', 'countdown', 'buecher'].map(lade));
+  return { db, tage, foto, sicherung, krypto, countdown, buecher };
 }
 export const bildDaten = n => ({ typ: 'image/jpeg', gross: new Uint8Array(500).fill(n).buffer, mini: new Uint8Array(50).fill(n).buffer });

@@ -2,14 +2,15 @@
 
 Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app.github.io
 
-**Version 0.7.** Speichern, Wiederherstellen, ein volles Jahr mit 1.095 Fotos und der Kalendertermin sind mit früheren Versionen auf einem iPhone geprüft, Version 0.7 bisher nur im Browser.
+**Version 0.8.** Speichern, Wiederherstellen, ein volles Jahr mit 1.095 Fotos und der Kalendertermin sind mit früheren Versionen auf einem iPhone geprüft, die Versionen 0.7 und 0.8 bisher nur im Browser.
 
 ## Was die App kann
 
 - **Heute:** Stimmung in fünf Stufen, was dabei war, Sport, Lesen und Lernen in Stufen, bis zu drei Fotos und ein kurzer Text. Frühere Tage lassen sich nachtragen. Ein neuer Tag beginnt um 4 Uhr, damit späte Einträge noch zum Abend davor gehören.
 - **Rückblick:** Monatsblatt mit einem Foto des Tages im Kreis, einzelner Tag, vier Jahresübersichten.
 - **Glückskeks:** täglich ein Spruch über den runden Knopf auf „Heute“, gute Sprüche lassen sich behalten.
-- **Sammlung:** Countdowns, bei denen jeden Tag eine Figur wächst, fertige Figuren und behaltene Sprüche. Bücherregal und Briefe sind als Platzhalter vorbereitet.
+- **Sammlung:** Countdowns, bei denen jeden Tag eine Figur wächst, fertige Figuren und behaltene Sprüche. Die Briefe sind als Platzhalter vorbereitet.
+- **Bücherregal:** ausgelesene Bücher in einer verschiebbaren Regalwand, nach Genre gefärbt und frei umsortierbar. Antippen schlägt ein Buch auf, mit Sternen, Lesedaten und einem Zitat.
 - **Meins:** verschlüsselte Sicherung mit wöchentlichem Hinweis beim Öffnen, Wiederherstellungsschlüssel, Code, Erinnerung über den Kalender, Farben.
 
 ## Datenschutz und Sicherheit
@@ -25,17 +26,17 @@ Tagebuch als Web-App für den iPhone-Home-Bildschirm. Adresse: https://joumi-app
 
 1. Einen Testeintrag mit drei Fotos anlegen, Flugmodus an, App wegwischen, iPhone neu starten, App öffnen: alles noch da?
 2. Sicherung in „Dateien“ speichern, App vom Home-Bildschirm löschen, neu hinzufügen, Sicherung laden: alles wieder da?
-3. Meins, „Version 0.7“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden. Das Testjahr enthält auch Countdowns. „Testkeks“ lässt sich beliebig oft öffnen.
+3. Meins, „Version 0.8“, Testbereich: Testjahr mit 1.095 Fotos anlegen, sichern, löschen, wieder laden. Das Testjahr enthält auch Countdowns und 53 Bücher, zum Beispiel um das Umsortieren zu üben. „Testkeks“ lässt sich beliebig oft öffnen.
 4. „Abends erinnern“: Öffnet sich der Kalender mit dem Termin?
 
 ## Aufbau
 
 - `index.html`, `css/`, `js/`: reines HTML, CSS und JavaScript, ohne Bibliotheken und ohne Bauschritt
-- `js/db.js` Speicher, `js/krypto.js` und `js/sicherung.js` Verschlüsselung und Sicherung, `js/countdown.js` und `js/figuren.js` Countdowns, `js/schirme/` die Bildschirme
+- `js/db.js` Speicher, `js/krypto.js` und `js/sicherung.js` Verschlüsselung und Sicherung, `js/countdown.js` und `js/figuren.js` Countdowns, `js/buecher.js` und `js/regalbild.js` das Bücherregal, `js/schirme/` die Bildschirme
 - `css/farben.css` und `js/farben.js` Farbschemata: ein neues Schema braucht einen Block in der ersten und eine Zeile in der zweiten Datei. Die Auswahl unter „Meins, Farben“ zeigt es dann von selbst.
 - `sw.js` Offline-Betrieb. Bei jeder Änderung die Nummer in `CACHE` erhöhen und `js/version.js` anpassen.
 - `docs/`: [Dokumentation](docs/DOKUMENTATION.md) und [Meilensteine](docs/MEILENSTEINE.md), bei jeder neuen Version mit anpassen
-- `node --test` prüft Speichern, den Umzug der Datenbank, Sichern und Laden, alte Sicherungsdateien, Countdowns, den Tageswechsel, dass keine fremden Adressen im Code stehen und die Offline-Liste vollständig ist.
+- `node --test` prüft Speichern, den Umzug der Datenbank, Sichern und Laden, alte Sicherungsdateien, Countdowns, das Bücherregal, den Tageswechsel, dass keine fremden Adressen im Code stehen und die Offline-Liste vollständig ist.
 
 ## Offene Punkte
 

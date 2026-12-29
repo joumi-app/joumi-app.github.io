@@ -9,14 +9,15 @@ import { app, leerRaeumen, bildDaten } from './hilfe.mjs';
 const { db, tage, foto, sicherung, krypto } = await app();
 const D = '2027-01-05', KEY = 'ABCD-EFGH-JKLM-NPQR', beispiel = n => openAsBlob(new URL(`daten/${n}.joumi`, import.meta.url));
 const CD = { id: 'c1', name: 'Ferien äöü', figur: 'dahlie', von: D, bis: '2027-02-01', erstellt: 1 };
+const BUCH = { id: 'b1', titel: 'Größe ß', genre: 'krimi', reihe: 'R', band: 2, zeichen: 1, fach: '1.4', platz: 0, stern: 4, von: '2027-01-01', bis: D, zitat: '„Ja.“', seit: D, erstellt: 1 };
 const neu = await krypto.neuerSchluessel();
 const hol = () => db.holen('tage', D);
-const lage = async () => JSON.stringify([await db.alle('tage'), await db.alleIds('fotos'), await db.alleIds('mini'), await db.alle('kekse'), await db.alle('countdowns'), await db.wert('schluessel'), await db.wert('eigene')]);
+const lage = async () => JSON.stringify([await db.alle('tage'), await db.alleIds('fotos'), await db.alleIds('mini'), await db.alle('kekse'), await db.alle('countdowns'), await db.alle('buecher'), await db.wert('schluessel'), await db.wert('eigene')]);
 beforeEach(async () => { await tage.fertigGeschrieben(); leerRaeumen(); await db.setzeWert('schluessel', neu); });
 async function fuellen() {
   await tage.sichern({ ...tage.leer(D), stimmung: 2, text: 'Hallo äöü' }, 'stimmung', 'text');
   for (const n of [1, 2]) await foto.ablegen(D, bildDaten(n));
-  await db.setzeWert('eigene', ['Kino']); await db.legeKeks({ datum: D, text: 'Spruch', behalten: true }); await db.legeCountdown(CD);
+  await db.setzeWert('eigene', ['Kino']); await db.legeKeks({ datum: D, text: 'Spruch', behalten: true }); await db.legeCountdown(CD); await db.legeBuecher([BUCH]);
 }
 
 test('ein spät fertiges Foto überschreibt keine neuere Stimmung', async () => {
@@ -43,11 +44,11 @@ test('das letzte Foto zu entfernen löscht einen sonst leeren Tag', async () => 
 test('sichern und laden stellt alles wieder her', async () => {
   await fuellen();
   const vorher = await lage(), { datei, ...n } = await sicherung.erstellen();
-  assert.deepEqual(n, { tage: 1, fotos: 2, sprueche: 1, countdowns: 1, fehlend: 0 });
+  assert.deepEqual(n, { tage: 1, fotos: 2, sprueche: 1, countdowns: 1, buecher: 1, fehlend: 0 });
   leerRaeumen();
-  assert.deepEqual(await sicherung.laden(datei, neu.text.toLowerCase()), { tage: 1, fotos: 2, sprueche: 1, countdowns: 1 });
+  assert.deepEqual(await sicherung.laden(datei, neu.text.toLowerCase()), { tage: 1, fotos: 2, sprueche: 1, countdowns: 1, buecher: 1 });
   const [t] = await db.alle('tage'), [vt, , , vk] = JSON.parse(vorher);
-  assert.deepEqual(t, vt[0]); assert.deepEqual(await db.alle('kekse'), vk); assert.deepEqual(await db.alle('countdowns'), [CD]);
+  assert.deepEqual(t, vt[0]); assert.deepEqual(await db.alle('kekse'), vk); assert.deepEqual(await db.alle('countdowns'), [CD]); assert.deepEqual(await db.alle('buecher'), [BUCH]);
   assert.deepEqual(new Uint8Array((await db.holen('fotos', t.fotos[1])).daten), new Uint8Array(500).fill(2));
 });
 test('nur behaltene Sprüche lassen sich auch sichern', async () => {
@@ -63,12 +64,12 @@ test('Abbrechen, falscher Schlüssel und kaputte Dateien ersetzen nichts', async
   await assert.rejects(sicherung.laden(datei, KEY), { art: 'schluessel' }); assert.equal(await lage(), vorher);
   await assert.rejects(sicherung.laden(datei.slice(0, datei.size - 100), neu.text), { art: 'defekt' }); assert.equal(await lage(), vorher);
 });
-for (const [v, countdowns] of [['0.5', 0], ['0.6', 0], ['0.7', 2]]) test(`Sicherung aus Version ${v} lädt weiterhin`, async () => {
-  assert.deepEqual(await sicherung.laden(await beispiel(`tagebuch-${v}`), KEY), { tage: 1, fotos: 1, sprueche: 1, countdowns });
-  assert.equal((await db.alle('countdowns')).length, countdowns);
+for (const [v, countdowns, buecher] of [['0.5', 0, 0], ['0.6', 0, 0], ['0.7', 2, 0], ['0.8', 2, 3]]) test(`Sicherung aus Version ${v} lädt weiterhin`, async () => {
+  assert.deepEqual(await sicherung.laden(await beispiel(`tagebuch-${v}`), KEY), { tage: 1, fotos: 1, sprueche: 1, countdowns, buecher });
+  assert.deepEqual([(await db.alle('countdowns')).length, (await db.alle('buecher')).length], [countdowns, buecher]);
   const [t] = await db.alle('tage'); assert.equal(t.text, 'Beispieltext'); assert.ok(await db.holen('fotos', t.fotos[0])); assert.equal((await db.wert('schluessel')).text, KEY);
 });
-for (const v of ['0.5', '0.6', '0.7']) test(`Testsicherung aus Version ${v} wird im Tagebuch abgelehnt`, async () => {
+for (const v of ['0.5', '0.6', '0.7', '0.8']) test(`Testsicherung aus Version ${v} wird im Tagebuch abgelehnt`, async () => {
   await fuellen(); const vorher = await lage();
   await assert.rejects(sicherung.laden(await beispiel(`testbereich-${v}`), KEY), { art: 'herkunft' }); assert.equal(await lage(), vorher);
 });

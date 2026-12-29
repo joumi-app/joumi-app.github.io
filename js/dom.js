@@ -72,5 +72,7 @@ export function blatt(titel, bauen) {
   kasten.focus({ preventScroll: true });
   return zu;
 }
+// Kopfzeile der Bildschirme ohne untere Leiste. links ist ein Knopf oder null.
+export const vollKopf = (titel, links, raus) => h('header.vollkopf', null, h('span', null, links), h('h1', null, titel), h('button.rund.weiss', { 'aria-label': 'Schließen', onclick: raus }, ic('x', 20)));
 export const gehaltene = () => document.querySelectorAll('.huelle[data-fest]');
 export const blaetterZu = () => document.querySelectorAll('.huelle:not([data-fest]), .grossbild').forEach(x => x.remove());
