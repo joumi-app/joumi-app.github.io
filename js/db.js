@@ -1,5 +1,5 @@
 // Lokaler Speicher (IndexedDB). Nichts davon verlässt das Gerät.
-// tage: Einträge ohne Fotos · fotos: Bilddaten · mini: kleine Vorschaubilder · kekse: geöffnete Sprüche · countdowns: laufende und fertige Figuren · werte: Einstellungen
+// tage: Einträge ohne Fotos · fotos: Bilddaten · mini: kleine Vorschaubilder · kekse: geöffnete Sprüche · countdowns: laufende und fertige Figuren · buecher: ausgelesene Bücher · werte: Einstellungen
 export const TEST = new URLSearchParams(location.search).has('test');
 const NAME = TEST ? 'joumi-test' : 'joumi';
 let verbindung = null;
@@ -14,6 +14,7 @@ const STUFEN = [
     d.createObjectStore('werte');
   },
   d => { d.createObjectStore('countdowns', { keyPath: 'id' }); }, // 2: Version 0.7
+  d => { d.createObjectStore('buecher', { keyPath: 'id' }); }, // 3: Version 0.8
 ];
 function oeffnen() {
   // Hat eine spätere Version die Datenbank schon erweitert, startet Joumi trotzdem und lässt das Neue unberührt.
@@ -67,6 +68,9 @@ export const legeKeks = k => tx(['kekse'], 'readwrite', t => { t.objectStore('ke
 export const legeCountdown = c => tx(['countdowns'], 'readwrite', t => { t.objectStore('countdowns').put(c); });
 export const loescheCountdown = id => tx(['countdowns'], 'readwrite', t => { t.objectStore('countdowns').delete(id); });
 
+export const legeBuecher = liste => tx(['buecher'], 'readwrite', t => { for (const b of liste) t.objectStore('buecher').put(b); });
+export const loescheBuch = id => tx(['buecher'], 'readwrite', t => { t.objectStore('buecher').delete(id); });
+
 // Foto und Eintrag gehören zusammen und werden deshalb gemeinsam geschrieben.
 export const legeFoto = (foto, mini, tag) => tx(['fotos', 'mini', 'tage'], 'readwrite', t => {
   t.objectStore('fotos').put(foto); t.objectStore('mini').put(mini);
@@ -88,7 +92,7 @@ async function fotosLoeschen(ids, fortschritt = () => {}) {
   }
 }
 
-const EINTRAEGE = ['tage', 'kekse', 'countdowns']; // alles außer Fotos und Einstellungen, steht so auch in der Sicherung
+const EINTRAEGE = ['tage', 'kekse', 'countdowns', 'buecher']; // alles außer Fotos und Einstellungen, steht so auch in der Sicherung
 // Letzter Schritt beim Laden einer Sicherung: erst hier wird Altes ersetzt, die Einträge in einem Zug.
 export async function ersetzeAlles({ werte, ...neu }) {
   await tx([...EINTRAEGE, 'werte'], 'readwrite', t => {

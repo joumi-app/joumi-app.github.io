@@ -15,8 +15,8 @@ const alles = async () => {
   assert.equal(await db.wert('farbe'), 'rosa-mint'); assert.deepEqual(await db.wert('code'), { summe: 'x' });
   assert.deepEqual([(await db.holen('fotos', 'f1')).daten.byteLength, (await db.holen('mini', 'f1')).daten.byteLength], [2, 1]);
 };
-test('beim Aktualisieren von 0.6 bleibt alles erhalten, der neue Speicher ist da', async () => {
-  await alles(); assert.deepEqual(await db.alle('countdowns'), []); assert.equal(stufe('joumi'), 2);
+test('beim Aktualisieren von 0.6 bleibt alles erhalten, die neuen Speicher sind da', async () => {
+  await alles(); assert.deepEqual([await db.alle('countdowns'), await db.alle('buecher')], [[], []]); assert.equal(stufe('joumi'), 3);
 });
 test('hat eine spätere Version die Datenbank erweitert, startet die App trotzdem', async () => {
   spaetereVersion('joumi', 99, 'zukunft');

@@ -1,6 +1,6 @@
 # Joumi: Meilensteine
 
-Stand: 29.12.2026, Version 0.7 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
+Stand: 29.12.2026, Version 0.8 · Was die App heute kann, steht in der [Dokumentation](DOKUMENTATION.md).
 
 **Fest** heißt: so gewünscht oder entschieden. **Vorschlag** heißt: noch nicht bestätigt. Alle Termine sind Vorschläge.
 
@@ -10,7 +10,7 @@ Stand: 29.12.2026, Version 0.7 · Was die App heute kann, steht in der [Dokument
 |---|---|---|---|
 | 1 Testtage | benutzen, Fehler beheben, Hinweis zur Sicherung | 1. bis 14. Januar | an 10 von 14 Tagen benutzt |
 | 2 Countdown und Sammlung | wachsende Figuren, Sammlung, Keks-Knopf | gebaut mit Version 0.7 | die Prüfung auf dem iPhone bestanden ist |
-| 3 Bücherregal, Briefe, Übersichten | Bücherregal zuerst (Version 0.8), danach Zukunftsbriefe und eigene Übersichten | Regal direkt nach 0.7, Rest März | – |
+| 3 Bücherregal, Briefe, Übersichten | Bücherregal, danach Zukunftsbriefe und eigene Übersichten | Regal gebaut mit Version 0.8, Rest März | – |
 | Farben | weitere Farbschemata | jederzeit möglich | – |
 
 **Stoppregel (Vorschlag):** Wird die App in den Testtagen an weniger als 5 von 14 Tagen benutzt, kommt nichts Neues dazu, bis der Grund klar ist. Bei 5 bis 9 Tagen wird zuerst das Vorhandene verbessert.
@@ -71,18 +71,19 @@ Fertig gebaut mit Version 0.7, die Prüfung auf dem iPhone steht aus.
 
 ## Meilenstein 3: Bücherregal, Briefe, Übersichten
 
-**Bücherregal (fest), geplant als Version 0.8**
+**Bücherregal (fest)**, fertig gebaut mit Version 0.8, die Prüfung auf dem iPhone steht aus
 
-- [ ] Nur ausgelesene Bücher, getrennt vom täglichen Lesetracker
-- [ ] In der Sammlung eine kleine Ansicht, Antippen öffnet eine Regalwand im Vollbild, die sich seitlich verschieben lässt
-- [ ] Dunkleres Holz, ungleich große Fächer, in manchen liegen Bücher gestapelt
-- [ ] Buchrücken mit Titel, sechs Genres mit eigener Farbe: Romance, Fantasy, Romantasy, Thriller/Krimi, Schulbuch, Andere
-- [ ] Buchreihen stehen nebeneinander und tragen ein verschnörkeltes Zeichen
-- [ ] Umsortieren: Buch halten, ziehen, loslassen, auch eine ganze Reihe auf einmal
-- [ ] Antippen schlägt das Buch auf: fünf Sterne, angefangen, beendet, ein Zitat
-- [ ] Titel, Reihe und Genre später änderbar, Löschen mit Rückfrage
-- [ ] Sind alle Fächer voll, kommt rechts ein Regalteil dazu
-- [ ] Bücher in Datenbank und Sicherung
+- [x] Nur ausgelesene Bücher, getrennt vom täglichen Lesetracker
+- [x] In der Sammlung eine kleine Ansicht, Antippen öffnet eine Regalwand im Vollbild, die sich seitlich verschieben lässt
+- [x] Dunkleres Holz, ungleich große Fächer, in manchen liegen Bücher gestapelt
+- [x] Buchrücken mit Titel, sechs Genres mit eigener Farbe: Romance, Fantasy, Romantasy, Thriller/Krimi, Schulbuch, Andere
+- [x] Buchreihen stehen nebeneinander und tragen ein verschnörkeltes Zeichen
+- [x] Umsortieren: Buch halten, ziehen, loslassen, auch eine ganze Reihe auf einmal
+- [x] Antippen schlägt das Buch auf: fünf Sterne, angefangen, beendet, ein Zitat
+- [x] Titel, Reihe und Genre später änderbar, Löschen mit Rückfrage
+- [x] Sind alle Fächer voll, kommt rechts ein Regalteil dazu
+- [x] Bücher in Datenbank und Sicherung
+- [ ] Prüfung auf dem iPhone: Halten und Ziehen, Datumsfelder, Zitat mit offener Tastatur
 
 **Zukunftsbriefe**
 

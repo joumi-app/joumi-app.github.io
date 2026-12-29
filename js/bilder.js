@@ -59,8 +59,14 @@ export const keksKlein = () => svg(40, 29, '14 14 212 152', '<path d="M18 122C18
 const kachel = inhalt => svg(140, 86, '0 0 140 86', inhalt);
 const blaettchen = (x, y, w) => `<g transform="translate(${x} ${y}) rotate(${w} 42 16)"><rect width="84" height="32" rx="4" class="zettel-papier"/><path d="M10 11h64M10 19h42" class="zettel-zeile"/></g>`;
 export const zettelBild = () => kachel(blaettchen(16, 6, -7) + blaettchen(38, 28, 5) + blaettchen(22, 50, -3));
-const steht = (x, unten, farben) => farben.map((f, i) => { const hoch = 34 - i * 7 % 9; return `<rect x="${x + i * 11}" y="${unten - hoch}" width="10" height="${hoch}" rx="2" fill="${f}"/>`; }).join('');
-const liegt = (mitte, unten, farben) => farben.map((f, i) => { const breit = 40 - i * 5 % 9; return `<rect x="${mitte - breit / 2}" y="${unten - 7 - i * 8}" width="${breit}" height="7" rx="2" fill="${f}"/>`; }).join('');
-export const regalBild = () => kachel(`<rect width="140" height="86" rx="4" fill="#A5764C"/><path d="M4 4h80v42H4zM88 4h48v26H88zM4 50h48v32H4zM56 50h28v32H56zM88 34h48v48H88z" fill="#7B5437"/>${steht(7, 46, ['#9FDAC6', '#9FDAC6', '#9FDAC6', '#2B6E6C', '#2B6E6C'])}${liegt(112, 30, ['#A9CBEA', '#A9CBEA', '#FBDD85'])}${liegt(28, 82, ['#F79FB4', '#FBDD85'])}${steht(59, 82, ['#FBDD85'])}${steht(91, 82, ['#F79FB4', '#F79FB4', '#2B6E6C'])}`);
+// Das kleine Regal füllt sich mit den eigenen Büchern in der Farbe ihres Genres, bis die 18 gezeichneten Plätze belegt sind.
+const STEHEND = [[7, 46, 7], [59, 82, 2], [91, 82, 4]], LIEGEND = [[112, 30, 3], [28, 82, 2]]; // x oder Mitte, Boden, Plätze
+export function regalBild(genres) {
+  const liste = [...genres]; let s = '';
+  const jedes = (n, fn) => { for (let i = 0; i < n && liste.length; i++) s += fn(i, `class="buchfarbe" data-genre="${liste.shift()}"`); };
+  for (const [x, unten, n] of STEHEND) jedes(n, (i, a) => { const hoch = 34 - i * 7 % 9; return `<rect x="${x + i * 11}" y="${unten - hoch}" width="10" height="${hoch}" rx="2" ${a}/>`; });
+  for (const [mitte, unten, n] of LIEGEND) jedes(n, (i, a) => { const breit = 40 - i * 5 % 9; return `<rect x="${mitte - breit / 2}" y="${unten - 7 - i * 8}" width="${breit}" height="7" rx="2" ${a}/>`; });
+  return kachel(`<rect width="140" height="86" rx="4" class="brett"/><path d="M4 4h80v42H4zM88 4h48v26H88zM4 50h48v32H4zM56 50h28v32H56zM88 34h48v48H88z" class="brett-tief"/>${s}`);
+}
 const ballon = (x, y, g, f) => `<g transform="translate(${x} ${y}) scale(${g})"><path d="M24 2C11 2 3 11 3 23c0 13 13 21 17 26h8c4-5 17-13 17-26C45 11 37 2 24 2z" fill="${f}"/><path d="M20 49l1 8M28 49l-1 8" class="ballon-strich"/><rect x="15" y="57" width="18" height="12" rx="2" class="ballon-korb"/><path d="M15 58l9 6 9-6" class="ballon-strich"/></g>`;
 export const briefeBild = () => kachel(ballon(22, 9, 1.05, '#F79FB4') + ballon(82, 31, .75, '#96D3BE'));

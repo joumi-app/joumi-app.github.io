@@ -11,6 +11,7 @@ import { picker } from './schirme/eintrag.js';
 import './schirme/rueckblick.js';
 import './schirme/keks.js';
 import './schirme/sammlung.js';
+import './schirme/regal.js';
 
 const wurzel = document.documentElement;
 const istIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
