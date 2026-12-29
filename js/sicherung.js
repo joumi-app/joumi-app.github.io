@@ -9,6 +9,8 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 const MARKE = enc.encode('JOUMI1\n\0');
 const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n); return b; };
 const lies32 = b => new DataView(b.buffer, b.byteOffset, 4).getUint32(0);
+// Stand des Inhalts: 1 bis Version 0.6, 2 mit Countdowns. Ältere Dateien laden immer, neuere lehnt die App ab, statt etwas wegzulassen.
+const STAND = 2;
 export class Fehler extends Error { constructor(art, text) { super(text); this.art = art; } }
 
 // Testbereich und Tagebuch nehmen nur ihre eigenen Dateien an. Sonst läge der echte Schlüssel im Testbereich, der keinen Code hat.
@@ -25,7 +27,7 @@ async function siegel(kopf, nr, letzter) {
 export async function erstellen(fortschritt = () => {}) {
   const s = await db.wert('schluessel');
   if (!s) throw new Fehler('schluessel', 'Es gibt noch keinen Wiederherstellungsschlüssel');
-  const [tage, kekse, eigene] = await Promise.all([db.alle('tage'), db.alle('kekse'), db.wert('eigene')]);
+  const [tage, kekse, countdowns, eigene] = await Promise.all([db.alle('tage'), db.alle('kekse'), db.alle('countdowns'), db.wert('eigene')]);
   // Sollte je ein Foto im Speicher fehlen, darf das die Sicherung des Rests nicht verhindern.
   const da = new Set(await db.alleIds('fotos'));
   const erwartet = tage.flatMap(t => t.fotos ?? []), ids = erwartet.filter(id => da.has(id));
@@ -33,7 +35,7 @@ export async function erstellen(fortschritt = () => {}) {
     t.fotos = (t.fotos ?? []).filter(id => da.has(id));
     if (!t.fotos.includes(t.kreis)) t.kreis = t.fotos[0] ?? null;
   }
-  const kopf = enc.encode(JSON.stringify({ v: 1, test: db.TEST, erstellt: new Date().toISOString(), salz: s.salz, runden: s.runden, paket: s.paket, fotos: ids.length }));
+  const kopf = enc.encode(JSON.stringify({ v: STAND, test: db.TEST, erstellt: new Date().toISOString(), salz: s.salz, runden: s.runden, paket: s.paket, fotos: ids.length }));
   const key = await datenSchluessel(vonB64(s.daten));
   const teile = [new Blob([MARKE, u32(kopf.length), kopf])];
   const block = async (klar, nr) => {
@@ -41,7 +43,7 @@ export async function erstellen(fortschritt = () => {}) {
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: await siegel(kopf, nr, nr === ids.length) }, key, klar);
     teile.push(new Blob([u32(ct.byteLength), iv, ct]));
   };
-  await block(enc.encode(JSON.stringify({ tage, kekse, eigene: eigene ?? [], schluessel: s.text })), 0);
+  await block(enc.encode(JSON.stringify({ tage, kekse, countdowns, eigene: eigene ?? [], schluessel: s.text })), 0);
   for (let i = 0; i < ids.length; i++) {
     const [f, m] = await Promise.all([db.holen('fotos', ids[i]), db.holen('mini', ids[i])]);
     if (!f || !m) throw new Fehler('foto', 'Ein Foto fehlt im Speicher');
@@ -53,7 +55,7 @@ export async function erstellen(fortschritt = () => {}) {
     fortschritt((i + 1) / ids.length);
   }
   const datei = new File(teile, `joumi-${datumHeute()}.joumi`, { type: 'application/octet-stream' });
-  return { datei, tage: tage.length, fotos: ids.length, sprueche: behalten(kekse), fehlend: erwartet.length - ids.length };
+  return { datei, tage: tage.length, fotos: ids.length, sprueche: behalten(kekse), countdowns: countdowns.length, fehlend: erwartet.length - ids.length };
 }
 const behalten = kekse => kekse.filter(k => k.behalten).length;
 const datumHeute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
@@ -77,7 +79,7 @@ export async function kopfLesen(datei) {
 export async function laden(datei, geheim, fortschritt = () => {}, signal = null) {
   const weiter = () => { if (signal?.aborted) throw new Fehler('abbruch', 'Abgebrochen'); };
   const { roh, kopf, ab } = await kopfLesen(datei);
-  if (kopf.v !== 1) throw new Fehler('neu', 'Die Sicherung stammt aus einer neueren Version');
+  if (!(kopf.v <= STAND)) throw new Fehler('neu', 'Die Sicherung stammt aus einer neueren Version. Öffne Joumi noch einmal, damit es sich aktualisiert');
   const daten = await aufschliessen(geheim, kopf);
   if (!daten) throw new Fehler('schluessel', 'Dieser Wiederherstellungsschlüssel passt nicht zu der Datei');
   const key = await datenSchluessel(daten);
@@ -109,10 +111,10 @@ export async function laden(datei, geheim, fortschritt = () => {}, signal = null
     for (const id of neu) await db.verwirfFoto(id).catch(() => {});
     throw f;
   }
-  const { salz, runden, paket } = kopf;
+  const { salz, runden, paket } = kopf, countdowns = inhalt.countdowns ?? []; // fehlen in Dateien bis Version 0.6
   await anreihen(() => db.ersetzeAlles({
-    tage: inhalt.tage, kekse: inhalt.kekse,
+    tage: inhalt.tage, kekse: inhalt.kekse, countdowns,
     werte: { eigene: inhalt.eigene, letzteSicherung: Date.parse(kopf.erstellt), schluessel: { daten: b64(daten), text: inhalt.schluessel, salz, runden, paket, test: db.TEST } },
   }), true);
-  return { tage: inhalt.tage.length, fotos: kopf.fotos, sprueche: behalten(inhalt.kekse) };
+  return { tage: inhalt.tage.length, fotos: kopf.fotos, sprueche: behalten(inhalt.kekse), countdowns: countdowns.length };
 }

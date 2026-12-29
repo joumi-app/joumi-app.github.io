@@ -1,6 +1,6 @@
 # Joumi: Dokumentation
 
-Beschriebene Version: **0.6** · Zuletzt geändert: 26.12.2026
+Beschriebene Version: **0.7** · Zuletzt geändert: 29.12.2026
 
 Joumi ist ein Tagebuch als Web-App für den iPhone-Home-Bildschirm. Alle Einträge bleiben auf dem Gerät. Was noch kommt, steht in den [Meilensteinen](MEILENSTEINE.md).
 
@@ -29,9 +29,17 @@ Der Eintrag besteht aus drei Schritten. Jede Eingabe wird sofort gespeichert.
 | Lernen | nicht, 1–15, 16–30, 31–45, 46–60, über 60 Minuten | Blatt, das sich mit Schrift füllt |
 | Lesen | nicht, 1–20, 21–40, 41–60, 61–100, über 100 Seiten | Buch, das dicker wird |
 
-**Tageswechsel:** Ein neuer Tag beginnt um 4 Uhr. Wer um 0:30 Uhr einträgt, schreibt also noch in den Abend davor. Das gilt auch für den Glückskeks. Liegt die App um 4 Uhr offen da, wechseln „Heute“ und „Keks“ von selbst. Ein angefangener Tagebucheintrag bleibt stehen.
+**Tageswechsel:** Ein neuer Tag beginnt um 4 Uhr. Wer um 0:30 Uhr einträgt, schreibt also noch in den Abend davor. Das gilt auch für den Glückskeks und die Countdowns. Liegt die App um 4 Uhr offen da, wechseln „Heute“, Keks und Sammlung von selbst. Ein angefangener Tagebucheintrag bleibt stehen.
 
 **Nachtragen und Ändern:** „Nachtragen“ bietet die letzten sieben Tage an, ältere Tage erreicht man über das Monatsblatt. Einträge lassen sich ohne Frist ändern.
+
+**Countdown und Keks auf „Heute“:** Links auf dem Hügel steht die Figur des Countdowns, der als Nächstes endet, mit den verbleibenden Tagen. Antippen öffnet sie im Vollbild. Der runde Knopf neben „Weiter“ führt zum Glückskeks und verschwindet, sobald er geöffnet ist. Beides gibt es nur für den heutigen Tag und auf keinem anderen Bildschirm.
+
+### Glückskeks
+
+Jeden Tag lässt sich ein Glückskeks aufknacken, auch ohne Eintrag. Er ist über den Knopf auf „Heute“ zu erreichen und öffnet sich nach einem fertigen Tagebucheintrag von selbst. Die App enthält 60 Sprüche. Keiner kommt zweimal, bevor alle einmal dran waren.
+
+Behalten oder nicht entscheidet sich, solange der Spruch zu sehen ist. Mit „Spruch behalten“ landet er in der Sammlung, sonst ist er nach dem Schließen weg.
 
 ### Rückblick
 
@@ -39,9 +47,14 @@ Der Eintrag besteht aus drei Schritten. Jede Eingabe wird sofort gespeichert.
 - **Tag:** Fotos, Text, Stichwörter und alle vier Themen. „Ändern“ öffnet den Eintrag.
 - **Jahr:** je ein Punkteraster für Stimmung, Sport, Lesen und Lernen. Jede Stufe hat eine eigene Farbe.
 
-### Keks
+### Sammlung
 
-Jeden Tag lässt sich ein Glückskeks aufknacken, auch ohne Eintrag. Die App enthält 60 Sprüche. Keiner kommt zweimal, bevor alle einmal dran waren. Mit „Spruch behalten“ landet er in der Liste „Deine Sprüche“.
+- **Läuft gerade:** bis zu drei Countdowns gleichzeitig, der nächste zuerst. „Neuer“ legt einen an.
+- **Figuren:** alle ausgewachsenen Figuren mit Name und Datum. Antippen zeigt sie im Vollbild.
+- **Sprüche:** alle behaltenen Sprüche, auch die aus früheren Versionen.
+- **Bücher und Briefe:** Platzhalter mit „kommt bald“.
+
+**Countdown:** Name (bis 20 Zeichen), Enddatum (ab morgen, höchstens ein Jahr voraus) und eine von vier Figuren: Schmetterling, Tulpe, Dahlie oder Glockenblume. Er startet am selben Tag. Die Figur wächst mit jedem vergangenen Tag, auch ohne Eintrag und ohne dass die App geöffnet wird. Am Zieltag ist sie fertig, ab dem Tag danach liegt sie bei den Figuren. Name, Datum und Figur lassen sich ändern, solange der Countdown läuft. Löschen fragt vorher nach.
 
 ### Meins
 
@@ -68,12 +81,13 @@ Er hat 16 Zeichen, entsteht bei der Einrichtung und gehört auf Papier. Er öffn
 
 ### Sicherungsdatei
 
-- Die Datei heißt `joumi-JJJJ-MM-TT.joumi` und enthält Einträge, Fotos, Kekse und eigene Stichwörter. Nicht enthalten sind der Code und das gewählte Farbschema.
+- Die Datei heißt `joumi-JJJJ-MM-TT.joumi` und enthält Einträge, Fotos, Kekse, Countdowns und eigene Stichwörter. Nicht enthalten sind der Code und das gewählte Farbschema.
 - Sie ist mit AES-256-GCM verschlüsselt. Fehlende, vertauschte oder beschädigte Teile erkennt die App beim Laden.
 - Laden **ersetzt** alle Einträge auf dem Gerät. Die alten bleiben unberührt, bis die ganze Datei geprüft ist. So lange bleibt das Fenster offen, sperrt andere Eingaben und lässt sich mit „Abbrechen“ beenden.
 - Tagebuch und Testbereich nehmen nur ihre eigenen Dateien an. Der Testbereich hat keinen Code, deshalb darf dort kein echter Schlüssel liegen. Dateien bis Version 0.5 tragen noch kein Kennzeichen. Bei ihnen erkennt die App Testdaten an den Testfotos.
-- Sichern geht auch, wenn es nur behaltene Sprüche gibt.
-- Ist die letzte Sicherung sieben Tage alt oder fehlt sie, zeigt „Meins“ einen Punkt und eine gelbe Karte. Zusätzlich öffnet sich beim Öffnen der App von selbst ein Hinweis mit „Jetzt sichern“ und „Morgen erinnern“. Er kommt höchstens einmal am Tag, bis gesichert ist, und nur auf dem Bildschirm „Heute“. Ohne jede Sicherung erscheint er, sobald es einen Eintrag oder behaltenen Spruch von einem früheren Tag gibt. Gezählt werden Kalendertage mit Wechsel um 4 Uhr.
+- Sichern geht auch, wenn es nur behaltene Sprüche oder Countdowns gibt.
+- Dateien aus älteren Versionen laden immer. Eine Datei aus einer neueren Version lehnt die App ab, statt Inhalte stillschweigend wegzulassen. Version 0.6 kann Dateien ab 0.7 deshalb nicht laden.
+- Ist die letzte Sicherung sieben Tage alt oder fehlt sie, zeigt „Meins“ einen Punkt und eine gelbe Karte. Zusätzlich öffnet sich beim Öffnen der App von selbst ein Hinweis mit „Jetzt sichern“ und „Morgen erinnern“. Er kommt höchstens einmal am Tag, bis gesichert ist, und nur auf dem Bildschirm „Heute“. Ohne jede Sicherung erscheint er, sobald es einen Eintrag, einen behaltenen Spruch oder einen Countdown von einem früheren Tag gibt. Gezählt werden Kalendertage mit Wechsel um 4 Uhr.
 - Speichern muss man die Datei selbst, am besten in iCloud Drive. Bei drei Fotos am Tag wächst sie auf etwa 350 MB im Jahr.
 
 ### Datenschutz
@@ -106,6 +120,8 @@ Er hat 16 Zeichen, entsteht bei der Einrichtung und gehört auf Papier. Er öffn
 | `js/weg.js` | Wechsel zwischen den Bildschirmen, untere Leiste |
 | `js/db.js` | Speicher (IndexedDB) |
 | `js/tage.js` | Tage, Stufen, Speichern eines Eintrags |
+| `js/countdown.js` | Regeln der Countdowns: Tage zählen, Grenzen, Anlegen und Ändern |
+| `js/figuren.js` | die vier wachsenden Figuren, gezeichnet aus Formeln |
 | `js/foto.js` | Fotos verkleinern und ablegen |
 | `js/krypto.js`, `js/sicherung.js` | Verschlüsselung und Sicherungsdatei |
 | `js/bilder.js`, `js/dom.js` | gezeichnete Bilder, Bausteine der Oberfläche |
@@ -113,26 +129,32 @@ Er hat 16 Zeichen, entsteht bei der Einrichtung und gehört auf Papier. Er öffn
 | `js/schirme/eintrag.js` | Stimmung, Tracker, Tagebuch |
 | `js/schirme/rueckblick.js` | Monat, Tag, Jahr |
 | `js/schirme/keks.js` | Glückskeks |
+| `js/schirme/sammlung.js` | Sammlung, Countdown im Vollbild, Anlegen und Ändern |
 | `js/schirme/meins.js` | Sicherung, Einstellungen, Testbereich |
 | `js/schirme/sperre.js` | Einrichtung und Code-Sperre |
 | `erinnerung/*.ics` | Termindateien für „Abends erinnern“ |
-| `tests/*.mjs` | Prüfungen für Speichern, Sicherung, Tageswechsel, Datenschutz, Offline-Liste und Dokumentation |
+| `tests/*.mjs` | Prüfungen für Speichern, Umzug der Datenbank, Sicherung, Countdowns, Tageswechsel, Datenschutz, Offline-Liste und Dokumentation |
 | `tests/daten/*.joumi` | Beispielsicherungen mit erfundenem Inhalt, damit alte Dateien weiter laden |
 
 ### Datenbank
 
-Name `joumi`, Schema-Version 1. Der Testbereich nutzt eine eigene Datenbank, `joumi-test`.
+Name `joumi`, Schema-Version 2 (seit 0.7). Der Testbereich nutzt eine eigene Datenbank, `joumi-test`.
 
 | Speicher | Inhalt |
 |---|---|
 | `tage` | ein Eintrag pro Datum: Stimmung, Stichwörter, Tracker, Text, Foto-Kennungen, Foto fürs Monatsblatt |
 | `fotos`, `mini` | Bilddaten und Vorschaubilder |
 | `kekse` | geöffnete Sprüche, mit Merkmal „behalten“ |
+| `countdowns` | Name, Figur, Start- und Enddatum. Alles andere, auch ob ein Countdown fertig ist, wird daraus berechnet |
 | `werte` | Code-Prüfsumme, Schlüssel, eigene Stichwörter, Farbschema, Zeitpunkt der letzten Sicherung, Tag des letzten Hinweises |
+
+**Erweitern:** `js/db.js` enthält eine Liste von Stufen. Jede legt nur neue Speicher an und fasst vorhandene nie an. Eine veröffentlichte Stufe wird nicht mehr geändert, Neues kommt als weitere Stufe dazu.
+
+**Zurück zu einer älteren Version:** Ab 0.7 startet die App auch dann, wenn eine spätere Version die Datenbank schon erweitert hat. Version 0.6 kann das nicht. Wer 0.7 einmal geöffnet hat, bekommt mit 0.6 nur noch die Meldung, dass Joumi nicht starten konnte. Fehler in 0.7 also nach vorn beheben, nicht durch Zurücknehmen.
 
 **Beim Speichern zu beachten:** Jede Änderung schreibt nur ihre eigenen Felder in den gespeicherten Eintrag (`sichern` in `js/tage.js`). Ein ganzer Eintrag aus einem Bildschirm kann veraltet sein und würde Neueres überschreiben, zum Beispiel ein Foto, das noch verkleinert wurde.
 
-**Bei neuen Datenarten zu beachten:** Datenbank und Sicherung kennen nur diese Inhalte. Jede neue Funktion mit eigenen Daten braucht drei Dinge: ein Update der Datenbank ohne Datenverlust, die Aufnahme in die Sicherung und einen Test, dass alte Sicherungen weiter laden.
+**Bei neuen Datenarten zu beachten:** Datenbank und Sicherung kennen nur diese Inhalte. Jede neue Funktion mit eigenen Daten braucht vier Dinge: eine neue Stufe der Datenbank, die Aufnahme in `EINTRAEGE` (`js/db.js`) und in die Sicherung, eine erhöhte Nummer `STAND` (`js/sicherung.js`) und eine Beispielsicherung in `tests/daten`.
 
 ### Neues Farbschema
 
@@ -153,19 +175,21 @@ Ein Block in `css/farben.css` und eine Zeile in `js/farben.js`. Die Auswahl unte
 3. Im Testbereich ein Testjahr mit 1.095 Fotos anlegen, sichern, löschen und wieder laden.
 4. Öffnet „Abends erinnern“ den Kalender?
 
-Alle vier Prüfungen sind am 25.12.2026 bestanden, die dritte mit Version 0.3.
+Alle vier Prüfungen sind am 25.12.2026 bestanden, die dritte mit Version 0.3. Weil Version 0.7 Datenbank und Sicherung erweitert, sind Prüfung 1 und 2 damit zu wiederholen.
 
 ## 7. Bekannte Punkte
 
 - Direkt nach einem Neustart im Flugmodus lief die App einmal etwas hakelig. Die Ursache ist offen.
 - Nach dem Löschen großer Datenmengen kann die Speicheranzeige zu hoch sein, bis die App neu geöffnet wird. Das ist aus dem Quelltext von Safari abgeleitet und auf dem iPhone noch nicht bestätigt.
 - Ist auf dem iPhone „Bewegung reduzieren“ eingeschaltet, öffnet sich der Glückskeks ohne Animation. Das ist Absicht.
-- Version 0.6 ist im Browser geprüft, auf dem iPhone noch nicht.
+- Fotos und Stimmung sind mit Version 0.6 auf dem iPhone geprüft. Laden und Abbrechen einer Sicherung sowie der Sicherungshinweis sind dort noch nicht bestätigt.
+- Version 0.7 ist im Browser geprüft, auf dem iPhone noch nicht.
 
 ## 8. Versionsverlauf
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 0.7 | 29.12.2026 | Countdowns mit vier wachsenden Figuren; „Sammlung“ ersetzt „Keks“ in der unteren Leiste; Glückskeks als runder Knopf auf „Heute“; Datenbank und Sicherung um Countdowns erweitert, alte Sicherungen laden weiter |
 | 0.6 | 26.12.2026 | Nach einer externen Prüfung: kein Datenverlust mehr, wenn während der Fotoverarbeitung etwas geändert wird; Wiederherstellung sperrt andere Eingaben und lässt sich abbrechen; Testbereich und Tagebuch nehmen nur eigene Sicherungen an; Sprüche allein lassen sich sichern; Tageswechsel bei offener App; Tests für Speichern und Sicherung |
 | 0.5 | 25.12.2026 | Hinweis zur Sicherung erscheint wöchentlich von selbst, im Testbereich jederzeit anzusehen |
 | 0.4 | 25.12.2026 | Tageswechsel um 4 Uhr, Glückskeks mit Animation, Warnhinweise entfernt, Testkeks im Testbereich |

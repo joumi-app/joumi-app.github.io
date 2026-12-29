@@ -1,5 +1,5 @@
-// Täglicher Glückskeks und behaltene Sprüche.
-import { h, ic, blatt } from '../dom.js';
+// Täglicher Glückskeks. Behaltene Sprüche liegen in der Sammlung.
+import { h, ic } from '../dom.js';
 import { melde, gehe, ort } from '../weg.js';
 import { heute, lang, zufaellig, anreihen } from '../tage.js';
 import { SPRUECHE } from '../sprueche.js';
@@ -7,7 +7,7 @@ import { huegel, wolke, keksGanz, keksOffen, funken } from '../bilder.js';
 import * as db from '../db.js';
 
 const KNACKEN = 780; // Millisekunden, wie .knackt in css/stil.css
-async function oeffnen(e) {
+async function oeffnen(e, danach) {
   const keks = e.currentTarget;
   if (keks.classList.contains('knackt')) return;
   keks.classList.add('knackt');
@@ -23,24 +23,24 @@ async function oeffnen(e) {
     await db.legeKeks({ datum: heute(), text: zufaellig([...oft].filter(([, n]) => n === min).map(([s]) => s)), behalten: false });
   });
   await fertig;
-  if (ort.name === 'keks' && keks.isConnected) gehe('keks', { frisch: !ruhig });
+  if (ort.name === 'keks' && keks.isConnected) gehe('keks', { frisch: !ruhig, danach });
 }
-melde('keks', async ({ frisch } = {}) => {
+// danach: wohin es nach dem Keks geht. Vom Knopf auf "Heute" zurück dorthin, nach dem Tagebuch zum fertigen Tag.
+melde('keks', async ({ frisch, danach = [db.TEST ? 'meins' : 'heute'] } = {}) => {
   if (db.TEST && frisch == null) await db.loescheKeks(heute()); // im Testbereich ist der Keks jedes Mal wieder zu
-  const alle = await db.alle('kekse'), k = alle.find(x => x.datum === heute()), himmel = [wolke('-26px', '16%', 116, .9), wolke('74%', '22%', 124, .8), wolke('79%', '12%', 56, .7)];
-  const behalten = () => alle.filter(x => x.behalten).sort((a, b) => b.datum.localeCompare(a.datum));
-  const sammlung = h('button.text', { onclick: () => blatt('Deine Sprüche', () => behalten().map(x => h('div.spruch', null, h('p', null, x.text), h('small', null, `${lang(x.datum)} ${x.datum.slice(0, 4)}`)))) });
-  const zaehlen = () => { const n = behalten().length; sammlung.hidden = !n; sammlung.replaceChildren(`Deine Sprüche (${n})`, ic('rechts', 18)); };
-  zaehlen();
-  if (!k) return h('main.schirm.himmel.keks', null, ...himmel,
-    h('header.kopf', null, h('h1', null, 'Dein Glückskeks'), h('p', null, 'Jeden Tag einer, einfach so.')),
-    h('div.szene', null, huegel(), h('button.ganzer-keks', { 'aria-label': 'Glückskeks öffnen', onclick: oeffnen }, keksGanz())),
-    h('div.boden', null, h('p.aufruf', null, 'Tipp den Keks an'), sammlung));
-  const knopf = h('button.behalten', { onclick: async () => { k.behalten = !k.behalten; malen(); await anreihen(() => db.legeKeks({ ...k })); } });
-  const malen = () => { knopf.setAttribute('aria-pressed', k.behalten); knopf.replaceChildren(ic('herz'), k.behalten ? 'Behalten' : 'Spruch behalten'); zaehlen(); };
+  const k = await db.holen('kekse', heute()), himmel = [wolke('-26px', '16%', 116, .9), wolke('74%', '22%', 124, .8), wolke('79%', '12%', 56, .7)];
+  const raus = () => gehe(...danach);
+  const kopf = zeile => h('header.kopf.mit-x', null, h('div', null, h('h1', null, 'Dein Glückskeks'), h('p', null, zeile)), h('button.rund.weiss', { 'aria-label': 'Schließen', onclick: raus }, ic('x', 20)));
+  if (!k) return h('main.schirm.himmel.keks', null, ...himmel, kopf('Jeden Tag einer, einfach so.'),
+    h('div.szene', null, huegel(), h('button.ganzer-keks', { 'aria-label': 'Glückskeks öffnen', onclick: e => oeffnen(e, danach) }, keksGanz())),
+    h('div.boden', null, h('p.aufruf', null, 'Tipp den Keks an')));
+  const knopf = h('button.behalten', { onclick: async () => { k.behalten = !k.behalten; malen(); await anreihen(() => db.legeKeks({ ...k })); } }), hinweis = h('p.klein', { 'aria-live': 'polite' });
+  const malen = () => {
+    knopf.setAttribute('aria-pressed', k.behalten); knopf.replaceChildren(ic('herz'), k.behalten ? 'Behalten' : 'Spruch behalten');
+    hinweis.textContent = k.behalten ? 'Er liegt jetzt in deiner Sammlung.' : 'Ohne Herz ist er danach weg.';
+  };
   malen();
-  return h(`main.schirm.himmel.keks${frisch ? '.frisch' : ''}`, null, ...himmel,
-    h('header.kopf', null, h('h1', null, 'Dein Glückskeks'), h('p', null, lang(k.datum))),
+  return h(`main.schirm.himmel.keks${frisch ? '.frisch' : ''}`, null, ...himmel, kopf(lang(k.datum)),
     h('div.szene', null, huegel(), frisch && h('div.licht'), keksOffen(), frisch && funken(), h('div.zettel', null, h('p', null, k.text))),
-    h('div.boden', null, knopf, h('p.klein', null, 'Morgen gibt es einen neuen.'), sammlung));
-}, 'keks');
+    h('div.boden', null, knopf, hinweis, h('button.text', { onclick: raus }, 'Fertig', ic('rechts', 18))));
+}, 'heute');

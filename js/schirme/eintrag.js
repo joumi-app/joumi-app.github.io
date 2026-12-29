@@ -2,7 +2,9 @@
 import { h, ic, blatt, meldung } from '../dom.js';
 import { melde, gehe, beimVerlassen } from '../weg.js';
 import { STIMMUNG, TRACKER, DABEI, stufeText, tagHolen, sichern, heute, lang, versetzt, alsDatum, istLeer, farbeStufe } from '../tage.js';
-import { sonne, huegel, wolke, laufweg, nadel, buch, lernblatt } from '../bilder.js';
+import { sonne, huegel, wolke, laufweg, nadel, buch, lernblatt, keksKlein } from '../bilder.js';
+import { figur } from '../figuren.js';
+import { countdowns, stand, restText } from '../countdown.js';
 import { hinzufuegen, entfernen, bild } from '../foto.js';
 import * as db from '../db.js';
 export const picker = { offen: 0 }; // Zeitpunkt, zu dem die Fotoauswahl aufging (für die Code-Sperre)
@@ -27,15 +29,22 @@ melde('heute', async ({ datum = heute() } = {}) => {
       chip(eigene.length ? eigene.length > 1 ? `${eigene.length} eigene` : eigene[0] : 'Eigenes', ic(eigene.length ? 'haken' : 'plus', 19), !!eigene.length, 5, () => eigenes(tag, malen)));
   }
   malen();
+  // Der nächste Countdown und der Keks gehören nur zu heute, nicht zu nachgetragenen Tagen.
+  const [naechster] = istHeute ? (await countdowns()).laufend : [], keks = istHeute && !await db.holen('kekse', datum);
   return h('main.schirm.himmel', null, wolke('-26px', '15%', 104, .9), wolke('76%', '25%', 112, .8), wolke('78%', '12%', 54, .7),
     h('header.kopf', null,
       h('div.kopfzeile', null, h('span', null, lang(datum)),
         istHeute ? h('button.text', { onclick: () => nachtragen() }, ic('links'), 'Nachtragen') : h('button.text', { onclick: () => gehe('heute') }, 'Zu heute', ic('rechts', 20))),
       h('h1', null, istHeute ? 'Wie hell war dein Tag?' : 'Wie hell war der Tag?')),
-    h('div.szene', null, mitte, huegel()),
-    h('div.boden', null, wahl, zeile, chips, h('button.haupt', { onclick: () => gehe('tracker', { datum }) }, 'Weiter')));
+    h('div.szene', null, mitte, huegel(), naechster && waechst(naechster)),
+    h('div.boden', null, wahl, zeile, chips, h('div.weiter', null, h('button.haupt', { onclick: () => gehe('tracker', { datum }) }, 'Weiter'),
+      keks && h('button.keksknopf', { 'aria-label': 'Zum Glückskeks von heute', onclick: () => gehe('keks', { danach: ['heute'] }) }, keksKlein()))));
 }, 'heute');
 
+function waechst(c) {
+  const { rest, t } = stand(c);
+  return h('button.waechst', { 'aria-label': `Countdown ${c.name}, ${restText(rest)}`, onclick: () => gehe('countdown', { id: c.id, zurueck: 'heute' }) }, figur(c.figur, t), h('span', null, rest ? `${rest} ${rest === 1 ? 'Tag' : 'Tage'}` : 'Heute!'));
+}
 const chip = (name, symbol, an, farbe, tun) => h('button.chip', { 'aria-pressed': an, onclick: tun, stil: { '--an': `var(--d${farbe})` } }, symbol, h('span', null, name));
 function umschalten(tag, name) {
   tag.dabei = tag.dabei.includes(name) ? tag.dabei.filter(x => x !== name) : [...tag.dabei, name];
@@ -156,7 +165,7 @@ melde('tagebuch', async ({ datum = heute() }) => {
     h('section.karte.notiz', null, h('div.kartenkopf', null, h('h2', null, 'Kurz notiert'), h('button.text.schreibfertig', { onpointerdown: e => e.preventDefault(), onclick: () => text.blur() }, 'Fertig')), text, h('small', null, 'Ein, zwei Sätze reichen.')),
     h('div.fuss', null, h('button.haupt', { onclick: async () => {
       if (uhr) await speichern();
-      if (datum === heute() && !await db.holen('kekse', datum)) return gehe('keks');
+      if (datum === heute() && !await db.holen('kekse', datum)) return gehe('keks', { danach: ['tag', { datum }] });
       gehe('tag', { datum });
     } }, 'Fertig')), auswahl);
 }, 'heute');
